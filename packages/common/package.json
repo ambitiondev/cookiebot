@@ -13,7 +13,8 @@
   "homepage": "https://vue-nuxt-cookiebot.netlify.app",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ambitiondev/cookiebot"
+    "url": "https://github.com/ambitiondev/cookiebot",
+    "directory": "packages/common"
   },
   "author": {
     "name": "Berrie Nachtweh",
@@ -33,6 +34,7 @@
     "test:coverage": "vitest run --c vitest.config.run.ts",
     "--- 🎗️ Lint ---": "",
     "lint": "eslint src/*.ts",
+    "typecheck": "tsc --noEmit",
     "--- 🤓 Developer Tools ---": "",
     "build": "npm run clean && npm run compile && npm run copy:types && npm run bundle",
     "bundle": "rollup --config rollup.config.mjs",

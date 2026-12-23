@@ -123,11 +123,16 @@ importers:
       playwright-core:
         specifier: ^1.61.1
         version: 1.61.1
+      vue:
+        specifier: ^3.5.40
+        version: 3.5.40(typescript@5.9.3)
       vue-tsc:
         specifier: ^3.3.7
         version: 3.3.7(typescript@5.9.3)
 
   packages/nuxt/test/e2e/fixtures/basic: {}
+
+  packages/nuxt/test/e2e/fixtures/i18n: {}
 
   packages/nuxt/test/e2e/fixtures/no-auto-banner: {}
 

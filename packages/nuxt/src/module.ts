@@ -5,7 +5,6 @@ import {
   addTemplate,
   createResolver,
   defineNuxtModule,
-  useRuntimeConfig,
 } from "@nuxt/kit";
 
 // Cookiebot
@@ -48,9 +47,10 @@ export type ModuleOptions =
 
 export type ResolvedModuleOptions = ModuleOptionsBase & {
   /**
-   * The resolved Cookiebot ID from either the module options or Nuxt's runtime config.
+   * The Cookiebot ID from the module options. Empty when the runtime config is used.
    */
   cookiebotId: string;
+  useRuntimeConfig?: boolean;
 };
 
 export default defineNuxtModule<ModuleOptions>({
@@ -85,19 +85,11 @@ export default defineNuxtModule<ModuleOptions>({
     const { resolve } = createResolver(import.meta.url);
     const runtimeDir = await resolve("./runtime");
 
-    const { public: publicConfig } = useRuntimeConfig();
-    const resolvedCookiebotId = options.useRuntimeConfig
-      ? publicConfig.cookiebotId
-      : options.cookiebotId;
-
     // Inject options via virtual template
     nuxt.options.alias["#cookiebot-options"] = addTemplate({
       filename: "cookiebot-options.mjs",
       getContents: () =>
-        Object.entries({
-          ...options,
-          cookiebotId: resolvedCookiebotId,
-        })
+        Object.entries(options)
           .map(
             ([key, value]) =>
               `export const ${key} = ${JSON.stringify(value, null, 2)}`,
@@ -105,9 +97,8 @@ export default defineNuxtModule<ModuleOptions>({
           .join("\n"),
     }).dst;
 
-    addPlugin({
-      src: resolve(runtimeDir, "plugin"),
-    });
+    // Append, so the i18n plugin has set the locale before ours reads it
+    addPlugin({ src: resolve(runtimeDir, "plugin") }, { append: true });
 
     addImports({
       name: "useCookiebot",

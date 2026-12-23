@@ -1,5 +1,5 @@
-export * from "./script";
-export * from "./types";
+export * from "./script.js";
+export * from "./types.js";
 
 export const CONSENT_BANNER_URL = "https://consent.cookiebot.com/uc.js";
 

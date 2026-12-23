@@ -1,0 +1,16 @@
+# @ambitiondev/cookiebot-common
+
+Shared types and script helpers for the Cookiebot packages for Vue and Nuxt.
+
+You normally don't install this package yourself. It is a dependency of:
+
+- [`@ambitiondev/vue-cookiebot`](https://www.npmjs.com/package/@ambitiondev/vue-cookiebot) for Vue 3 applications
+- [`@ambitiondev/nuxt-cookiebot`](https://www.npmjs.com/package/@ambitiondev/nuxt-cookiebot) for Nuxt applications
+
+## Documentation
+
+Read the full documentation at [vue-nuxt-cookiebot.netlify.app](https://vue-nuxt-cookiebot.netlify.app).
+
+## License
+
+[MIT](https://github.com/ambitiondev/cookiebot/blob/main/LICENSE)

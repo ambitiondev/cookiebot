@@ -5,7 +5,6 @@ import {
   ref,
   unref,
   useNuxtApp,
-  useScript,
   type MaybeRef,
 } from "#imports";
 import { warn } from "vue";
@@ -23,14 +22,14 @@ import {
 import {
   blockingMode as blockingModeFromOptions,
   consentmode as consentmodeFromOptions,
-  cookiebotId,
   culture as cultureFromOptions,
   level as levelFromOptions,
   type as typeFromOptions,
 } from "#cookiebot-options";
 
 // utils
-import { buildConsentBannerScriptOptions } from "./script-helper";
+import { startNewBannerScript, useBannerScript } from "./banner-script";
+import { getCookiebotId } from "./cookiebot-id";
 
 function normalizeConsentModeAttribute(
   consentmode:
@@ -50,7 +49,9 @@ function normalizeConsentModeAttribute(
 }
 
 export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
-  const { $i18n } = useNuxtApp();
+  const nuxtApp = useNuxtApp();
+  const { $i18n } = nuxtApp;
+  const cookiebotId = getCookiebotId();
   const {
     blockingMode: blockingModeOverride,
     consentmode: consentmodeOverride,
@@ -70,19 +71,18 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
       undefined,
   );
 
-  const { load: loadConsentBannerScript, remove: removeConsentBannerScript } =
-    useScript(
-      buildConsentBannerScriptOptions({
+  function getBannerScript() {
+    return useBannerScript(
+      {
         type: typeOverride || typeFromOptions,
         level: levelOverride || levelFromOptions,
         culture: culture.value,
         blockingMode: blockingModeOverride || blockingModeFromOptions,
         consentmode: consentmodeOverride ?? consentmodeFromOptions,
-      }),
-      {
-        trigger: "manual",
       },
+      "manual",
     );
+  }
 
   async function cookieDeclaration(wrapper: MaybeRef<HTMLElement | null>) {
     const _element = unref(wrapper);
@@ -127,19 +127,6 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
       },
     ].filter((value) => value && isScriptAttribute(value));
 
-    console.log(
-      _settings,
-      typeOverride,
-      typeFromOptions,
-      levelOverride,
-      levelFromOptions,
-      culture.value,
-      blockingModeOverride,
-      blockingModeFromOptions,
-      consentmodeOverride,
-      consentmodeFromOptions,
-    );
-
     const script = await createScriptWithOptions(
       _settings,
       COOKIE_DECLARATION_URL(cookiebotId),
@@ -168,7 +155,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   }
 
   async function consentBanner() {
-    await loadConsentBannerScript();
+    await nuxtApp.runWithContext(() => getBannerScript().load());
 
     if (
       typeof window?.Cookiebot?.runScripts === "function" &&
@@ -182,7 +169,11 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
     window.Cookiebot = undefined;
     window.CookieConsent = undefined;
     window.CookieConsentDialog = undefined;
-    removeConsentBannerScript();
+
+    nuxtApp.runWithContext(() => {
+      getBannerScript().remove();
+      startNewBannerScript();
+    });
   }
 
   async function resetConsentBanner() {

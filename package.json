@@ -14,7 +14,9 @@
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",
     "test": "pnpm -r run test",
-    "test:coverage": "pnpm -r run test:coverage"
+    "test:coverage": "pnpm -r run test:coverage",
+    "typecheck": "pnpm --filter @ambitiondev/cookiebot-common run build && pnpm --filter @ambitiondev/nuxt-cookiebot exec nuxt-module-build prepare && pnpm -r run typecheck",
+    "verify:package": "node .github/scripts/verify-package.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

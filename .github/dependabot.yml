@@ -1,0 +1,21 @@
+version: 2
+
+updates:
+  # Keeps the pinned commit hashes of the GitHub Actions up to date
+  - package-ecosystem: github-actions
+    directories:
+      - / # Also covers .github/workflows
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    # Gives time for a compromised release to be discovered
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      # Major versions get their own pull request
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
