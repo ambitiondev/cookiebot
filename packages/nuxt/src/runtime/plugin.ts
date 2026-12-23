@@ -1,6 +1,5 @@
 // App imports
 import { defineNuxtPlugin } from "#app";
-import { useScript } from "#imports";
 
 // Module imports
 import {
@@ -13,21 +12,23 @@ import {
 } from "#cookiebot-options";
 
 // utils
-import { buildConsentBannerScriptOptions } from "./script-helper";
+import { useBannerScript } from "./banner-script";
 
 export default defineNuxtPlugin(async (nuxtApp) => {
   const { $i18n } = nuxtApp;
 
   if (autoConsentBanner) {
-    useScript(
-      buildConsentBannerScriptOptions({
+    useBannerScript(
+      {
         type,
         level,
         // @ts-expect-error - cannot determine if i18n is installed
         culture: cultureFromOptions || $i18n?.locale?.value,
         blockingMode,
         consentmode,
-      }),
+      },
+      // Adds the script to the server HTML, so it loads as early as possible
+      "server",
     );
   }
 

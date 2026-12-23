@@ -1,16 +1,12 @@
 // Vendor
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect } from "vitest";
 
 // Util
 import { buildConsentBannerScriptOptions } from "../../src/runtime/script-helper";
 
-vi.mock("#cookiebot-options", () => ({
-  cookiebotId: "test-cookiebot-id",
-}));
-
 describe("buildConsentBannerScriptOptions", () => {
   test("should return the correct script options for provided Cookiebot options", () => {
-    const result = buildConsentBannerScriptOptions({
+    const result = buildConsentBannerScriptOptions("test-id", {
       type: "optin",
       level: "strict",
       culture: "en-US",
@@ -18,6 +14,7 @@ describe("buildConsentBannerScriptOptions", () => {
       consentmode: true,
     });
 
+    expect(result["data-cbid"]).toBe("test-id");
     expect(result["data-type"]).toBe("optin");
     expect(result["data-level"]).toBe("strict");
     expect(result["data-culture"]).toBe("en-US");
@@ -26,7 +23,7 @@ describe("buildConsentBannerScriptOptions", () => {
   });
 
   test("should map consentmode false to disabled", () => {
-    const result = buildConsentBannerScriptOptions({
+    const result = buildConsentBannerScriptOptions("test-id", {
       consentmode: false,
     });
 
@@ -34,7 +31,7 @@ describe("buildConsentBannerScriptOptions", () => {
   });
 
   test("should map consentmode disabled to disabled", () => {
-    const result = buildConsentBannerScriptOptions({
+    const result = buildConsentBannerScriptOptions("test-id", {
       consentmode: "disabled",
     });
 

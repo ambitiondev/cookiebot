@@ -2,19 +2,16 @@
 import type { useScript } from "#imports";
 import type { ICookiebotOptions } from "@ambitiondev/cookiebot-common";
 
-// Module imports
-import { cookiebotId } from "#cookiebot-options";
-
 // utils
 import { CONSENT_BANNER_URL } from "@ambitiondev/cookiebot-common";
 
-type UseScriptInput = Parameters<typeof useScript>[0];
+type UseScriptInput = Exclude<Parameters<typeof useScript>[0], string>;
 
 export type BuildConsentBannerScriptOptions = UseScriptInput & {
   [key: string]: string | null | undefined;
 };
 
-type CookiebotConsentBannerDataOptions = Partial<
+export type CookiebotConsentBannerDataOptions = Partial<
   Pick<
     ICookiebotOptions,
     "type" | "level" | "culture" | "blockingMode" | "consentmode"
@@ -22,6 +19,7 @@ type CookiebotConsentBannerDataOptions = Partial<
 >;
 
 export const buildConsentBannerScriptOptions = (
+  cookiebotId: string,
   options: CookiebotConsentBannerDataOptions = {},
 ): BuildConsentBannerScriptOptions => ({
   src: CONSENT_BANNER_URL,
