@@ -6,6 +6,8 @@ allowBuilds:
   "@parcel/watcher": true
   better-sqlite3: true
   esbuild: true
+  # Its install script only adds the git hooks, which "prepare" already does
+  lefthook: false
   unrs-resolver: true
   vue-demi: true
 ignoredBuiltDependencies:
