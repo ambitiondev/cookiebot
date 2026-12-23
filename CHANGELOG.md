@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## v4.0.1
+
+[compare changes](https://github.com/ambitiondev/cookiebot/compare/v4.0.1-0...v4.0.1)
+
 ## v4.0.1-0
 
 [compare changes](https://github.com/ambitiondev/cookiebot/compare/v4.0.0...v4.0.1-0)
