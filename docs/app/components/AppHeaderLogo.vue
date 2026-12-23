@@ -17,9 +17,14 @@
       d="M32 15.5L48.5 32L32 48.5L15.5 32ZM32 25.5L38.5 32L32 38.5L25.5 32Z"
     />
     <path
-      class="logo-line"
+      class="logo-outer-line"
       fill-rule="evenodd"
-      d="M32 4.08L59.92 32L32 59.92L4.08 32ZM32 5.92L58.08 32L32 58.08L5.92 32ZM32 14.58L49.42 32L32 49.42L14.58 32ZM32 16.42L47.58 32L32 47.58L16.42 32ZM32 24.58L39.42 32L32 39.42L24.58 32ZM32 26.42L37.58 32L32 37.58L26.42 32Z"
+      d="M32 4.08L59.92 32L32 59.92L4.08 32ZM32 5.92L58.08 32L32 58.08L5.92 32Z"
+    />
+    <path
+      class="logo-inner-line"
+      fill-rule="evenodd"
+      d="M32 14.58L49.42 32L32 49.42L14.58 32ZM32 16.42L47.58 32L32 47.58L16.42 32ZM32 24.58L39.42 32L32 39.42L24.58 32ZM32 26.42L37.58 32L32 37.58L26.42 32Z"
     />
     <!-- "Cookiebot" in Urbanist Bold -->
     <path
@@ -34,10 +39,13 @@
   fill: #9ed5c9;
 }
 .logo-inner {
-  fill: #35495e;
+  fill: #b4c2d0;
 }
-.logo-line {
+.logo-outer-line {
   fill: #2c6b61;
+}
+.logo-inner-line {
+  fill: #35495e;
 }
 
 .dark .logo-outer {
@@ -46,7 +54,8 @@
 .dark .logo-inner {
   fill: #345552;
 }
-.dark .logo-line {
+.dark .logo-outer-line,
+.dark .logo-inner-line {
   fill: #71d5c3;
 }
 
