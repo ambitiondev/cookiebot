@@ -109,7 +109,8 @@ jobs:
         with:
           package-path: ${{ matrix.package.path }}
           script: ${{ matrix.package.script }}
-          cookiebot-id: ${{ secrets.COOKIEBOT_ID }}
+          # Pull requests from forks and Dependabot can't read secrets
+          cookiebot-id: ${{ secrets.COOKIEBOT_ID || '00000000-0000-0000-0000-000000000000' }}
 
   # STAGE 2: Build
   build:
