@@ -8,7 +8,9 @@ export default defineNuxtConfig({
       new URL("../../../../../common/src/index.ts", import.meta.url),
     ),
   },
-  modules: ["@nuxtjs/i18n", CookiebotModule],
+  modules: process.env.TEST_I18N_FIRST
+    ? ["@nuxtjs/i18n", CookiebotModule]
+    : [CookiebotModule, "@nuxtjs/i18n"],
   cookiebot: {
     cookiebotId: "11111111-2222-3333-4444-555555555555",
   },

@@ -12,8 +12,10 @@ declare global {
 
 /**
  * Stand-in for uc.js. Counts how often it is loaded and which methods are called.
+ * Like the real script, it sets an ID on its own script tag.
  */
 const fakeBanner = (consented: boolean) => `
+  document.currentScript.id = "Cookiebot";
   window.__calls ??= { load: 0, renew: 0, runScripts: 0 };
   window.__calls.load++;
   window.Cookiebot = {
