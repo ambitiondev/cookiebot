@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## v4.0.1-0
+
+[compare changes](https://github.com/ambitiondev/cookiebot/compare/v4.0.0...v4.0.1-0)
+
+### 🩹 Fixes
+
+- **nuxt:** Remove debug log and declare vue as peer dependency ([3ac0b64](https://github.com/ambitiondev/cookiebot/commit/3ac0b64))
+
+### 🤖 CI
+
+- **repo:** Check commit messages with commitlint ([#38](https://github.com/ambitiondev/cookiebot/pull/38))
+
+### ❤️ Contributors
+
+- Berrie Nachtweh ([@bnachtweh](https://github.com/bnachtweh))
+
 ## v4.0.0
 
 [compare changes](https://github.com/ambitiondev/cookiebot/compare/v3.2.4...v4.0.0)
