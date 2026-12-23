@@ -7,6 +7,14 @@ on:
   pull_request:
     branches:
       - main
+  # Called by the release workflow, so a release can't skip these checks
+  workflow_call:
+    secrets:
+      COOKIEBOT_ID:
+        required: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
@@ -20,7 +28,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Lint
         uses: ./.github/actions/lint
@@ -34,7 +42,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Discover package test scripts
         id: discover
@@ -72,8 +80,6 @@ jobs:
           NODE
 
   test:
-    permissions:
-      contents: read
     name: Test (${{ matrix.package.name }})
     runs-on: ubuntu-latest
     needs: [discover-test-packages]
@@ -85,7 +91,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Test package
         uses: ./.github/actions/test
@@ -103,7 +109,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Build
         uses: ./.github/actions/build
