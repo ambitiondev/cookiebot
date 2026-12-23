@@ -1,8 +1,12 @@
 import { createPage, setup } from "@nuxt/test-utils/e2e";
 import { fileURLToPath } from "node:url";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+
+import { BANNER_SCRIPT, openPage, TEST_COOKIEBOT_ID } from "./utils";
 
 describe("runtime config", async () => {
+  vi.stubEnv("NUXT_PUBLIC_COOKIEBOT_ID", TEST_COOKIEBOT_ID);
+
   await setup({
     rootDir: fileURLToPath(
       new URL("./fixtures/runtime-config", import.meta.url),
@@ -26,5 +30,13 @@ describe("runtime config", async () => {
         ),
     );
     expect(hasCookiebotScriptWithCbid).toBe(true);
+  });
+
+  test("uses the ID from NUXT_PUBLIC_COOKIEBOT_ID", async () => {
+    const { page } = await openPage("/");
+
+    expect(await page.locator(BANNER_SCRIPT).getAttribute("data-cbid")).toBe(
+      TEST_COOKIEBOT_ID,
+    );
   });
 });
