@@ -17,7 +17,7 @@ const generations = new WeakMap<object, number>();
 export function useBannerScript(
   options: CookiebotConsentBannerDataOptions,
   trigger: "manual" | "server",
-) {
+): ReturnType<typeof useScript> {
   const generation = generations.get(useNuxtApp()) ?? 0;
 
   return useScript(
