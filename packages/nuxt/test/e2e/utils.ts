@@ -1,4 +1,6 @@
 import { createPage, url } from "@nuxt/test-utils/e2e";
+import type { Page } from "playwright-core";
+import { expect } from "vitest";
 
 export const TEST_COOKIEBOT_ID = "11111111-2222-3333-4444-555555555555";
 export const BANNER_SCRIPT = 'script[src="https://consent.cookiebot.com/uc.js"]';
@@ -42,9 +44,11 @@ const fakeDeclaration = `
 export async function openPage(path: string, { consented = true } = {}) {
   const page = await createPage();
   const logs: string[] = [];
+  const errors: string[] = [];
 
   page.on("console", (message) => {
     if (message.type() === "log") logs.push(message.text());
+    if (message.type() === "error") errors.push(message.text());
   });
 
   await page.route("https://consent.cookiebot.com/**", (route) =>
@@ -57,5 +61,17 @@ export async function openPage(path: string, { consented = true } = {}) {
   );
   await page.goto(url(path), { waitUntil: "hydration" });
 
-  return { page, logs };
+  return { page, logs, errors };
+}
+
+/**
+ * Check that the banner script is in the page once and has run once. Waits a
+ * moment first, because a duplicate would be added after hydration.
+ */
+export async function expectSingleBanner(page: Page) {
+  await page.waitForFunction(() => window.__calls?.load > 0);
+  await page.waitForTimeout(500);
+
+  expect(await page.locator(BANNER_SCRIPT).count()).toBe(1);
+  expect(await page.evaluate(() => window.__calls.load)).toBe(1);
 }

@@ -12,9 +12,7 @@ describe("i18n listed before Cookiebot", async () => {
     browser: true,
   });
 
-  // Known bug: in this module order the Cookiebot plugin runs before the i18n
-  // plugin, so there is no locale to read yet. Remove `.fails` once it's fixed.
-  test.fails.each([
+  test.each([
     { path: "/", locale: "en" },
     { path: "/nl", locale: "nl" },
   ])("uses locale $locale as culture on $path", async ({ path, locale }) => {

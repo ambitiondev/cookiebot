@@ -1,10 +1,11 @@
-import { setup } from "@nuxt/test-utils/e2e";
+import { fetch, setup } from "@nuxt/test-utils/e2e";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 
 import {
   BANNER_SCRIPT,
   DECLARATION_SCRIPT,
+  expectSingleBanner,
   openPage,
   TEST_COOKIEBOT_ID,
 } from "./utils";
@@ -64,9 +65,7 @@ describe("composable", async () => {
     expect(await page.evaluate(() => window.Cookiebot)).toBeUndefined();
   });
 
-  // Known bug: a removed script can't be loaded again, so the banner stays gone.
-  // Remove `.fails` once resetConsentBanner() is fixed.
-  test.fails("resets the consent banner by loading it again", async () => {
+  test("resets the consent banner by loading it again", async () => {
     const { page } = await openWithBanner();
 
     await page.getByTestId("reset-banner").click();
@@ -75,6 +74,35 @@ describe("composable", async () => {
     });
     expect(await page.locator(BANNER_SCRIPT).count()).toBe(1);
     expect(await page.evaluate(() => typeof window.Cookiebot)).toBe("object");
+
+    await page.getByTestId("destroy-banner").click();
+    await page.locator(BANNER_SCRIPT).waitFor({ state: "detached" });
+  });
+
+  test("shows the consent banner again after destroying it", async () => {
+    const { page } = await openWithBanner();
+
+    await page.getByTestId("destroy-banner").click();
+    await page.locator(BANNER_SCRIPT).waitFor({ state: "detached" });
+
+    await page.getByTestId("show-banner").click();
+    await page.waitForFunction(() => window.__calls.load === 2, undefined, {
+      timeout: 2000,
+    });
+  });
+
+  // https://github.com/ambitiondev/cookiebot/issues/9
+  // https://github.com/ambitiondev/cookiebot/issues/21
+  test("renders consentBanner() on the server without hydration errors", async () => {
+    const response = await fetch("/banner");
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toMatch(/<script[^>]*cookiebot\.com\/uc\.js[^>]*data-cbid/);
+
+    const { page, errors } = await openPage("/banner");
+    await expectSingleBanner(page);
+    expect(errors).toEqual([]);
   });
 
   test("renews consent", async () => {
@@ -84,6 +112,7 @@ describe("composable", async () => {
     await page.waitForFunction(() => window.__calls.renew === 1);
   });
 
+  // https://github.com/ambitiondev/cookiebot/issues/5
   test("runs scripts again after navigation when consent is given", async () => {
     const { page } = await openWithBanner();
     await page.waitForFunction(() => window.__calls.runScripts > 0);
@@ -105,5 +134,28 @@ describe("composable", async () => {
     await page.getByTestId("banner-default").waitFor();
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => window.__calls.runScripts)).toBe(0);
+  });
+
+  test("follows consent changes when navigating", async () => {
+    const { page } = await openWithBanner({ consented: false });
+    const runs = () => page.evaluate(() => window.__calls.runScripts);
+    const setConsent = (consented: boolean) =>
+      page.evaluate((value) => {
+        window.Cookiebot!.consented = value;
+      }, consented);
+
+    await setConsent(true);
+    expect(await runs()).toBe(0);
+    await page.getByTestId("home").click();
+    await page.waitForFunction(() => window.__calls.runScripts > 0, undefined, {
+      timeout: 3000,
+    });
+
+    await setConsent(false);
+    const before = await runs();
+    await page.goBack();
+    await page.getByTestId("renew").waitFor();
+    await page.waitForTimeout(500);
+    expect(await runs()).toBe(before);
   });
 });
