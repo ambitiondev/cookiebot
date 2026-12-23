@@ -18,6 +18,12 @@ export default createConfigForNuxt({
     },
   })
   .append({
+    files: ["src/**/*.ts"],
+    rules: {
+      "no-console": "error",
+    },
+  })
+  .append({
     files: ["**/app/pages/**/*.vue"],
     rules: {
       "vue/multi-word-component-names": "off",

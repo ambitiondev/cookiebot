@@ -127,19 +127,6 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
       },
     ].filter((value) => value && isScriptAttribute(value));
 
-    console.log(
-      _settings,
-      typeOverride,
-      typeFromOptions,
-      levelOverride,
-      levelFromOptions,
-      culture.value,
-      blockingModeOverride,
-      blockingModeFromOptions,
-      consentmodeOverride,
-      consentmodeFromOptions,
-    );
-
     const script = await createScriptWithOptions(
       _settings,
       COOKIE_DECLARATION_URL(cookiebotId),

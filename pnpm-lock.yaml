@@ -123,6 +123,9 @@ importers:
       playwright-core:
         specifier: ^1.61.1
         version: 1.61.1
+      vue:
+        specifier: ^3.5.40
+        version: 3.5.40(typescript@5.9.3)
       vue-tsc:
         specifier: ^3.3.7
         version: 3.3.7(typescript@5.9.3)

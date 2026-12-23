@@ -1,5 +1,5 @@
 // Types
-import type { UseScriptInput } from "@unhead/vue";
+import type { useScript } from "#imports";
 import type { ICookiebotOptions } from "@ambitiondev/cookiebot-common";
 
 // Module imports
@@ -7,6 +7,8 @@ import { cookiebotId } from "#cookiebot-options";
 
 // utils
 import { CONSENT_BANNER_URL } from "@ambitiondev/cookiebot-common";
+
+type UseScriptInput = Parameters<typeof useScript>[0];
 
 export type BuildConsentBannerScriptOptions = UseScriptInput & {
   [key: string]: string | null | undefined;
