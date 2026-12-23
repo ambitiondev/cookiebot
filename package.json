@@ -16,15 +16,19 @@
     "test": "pnpm -r run test",
     "test:coverage": "pnpm -r run test:coverage",
     "typecheck": "pnpm --filter @ambitiondev/cookiebot-common run build && pnpm --filter @ambitiondev/nuxt-cookiebot exec nuxt-module-build prepare && pnpm -r run typecheck",
-    "verify:package": "node .github/scripts/verify-package.mjs"
+    "verify:package": "node .github/scripts/verify-package.mjs",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^26.1.1",
     "@vitest/coverage-v8": "^4.1.10",
     "changelogen": "^0.6.2",
     "eslint": "^10.7.0",
     "happy-dom": "^20.11.0",
     "jsdom": "^30.0.1",
+    "lefthook": "^2.3.3",
     "rollup": "^4.62.4",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.65.0",
