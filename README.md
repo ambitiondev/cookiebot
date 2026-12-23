@@ -1,6 +1,10 @@
 <p align="center">
   <a href="https://vue-nuxt-cookiebot.netlify.app/" target="_blank">
-    <img alt="Vue Nuxt Cookiebot" src="https://vue-nuxt-cookiebot.netlify.app/logo.svg" width="60" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="docs/public/logo-light.svg" />
+      <img alt="Vue Nuxt Cookiebot" src="docs/public/logo.svg" width="60" />
+    </picture>
   </a>
 </p>
 
