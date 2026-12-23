@@ -46,6 +46,7 @@
     "test:types": "vue-tsc --noEmit && cd .playground && vue-tsc --noEmit",
     "--- 🎗️ Lint ---": "",
     "lint": "eslint src",
+    "typecheck": "vue-tsc --noEmit",
     "--- 🤓 Developer Tools ---": "",
     "build": "nuxi generate && nuxt-module-build build",
     "dev": "npm run dev:prepare && nuxi dev .playground",

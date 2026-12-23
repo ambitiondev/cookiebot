@@ -1,0 +1,12 @@
+name: Typecheck
+description: Check the types of all packages
+
+runs:
+  using: composite
+  steps:
+    - name: Setup
+      uses: ./.github/actions/setup
+
+    - name: Check types
+      shell: bash
+      run: pnpm typecheck

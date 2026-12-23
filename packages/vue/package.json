@@ -32,6 +32,7 @@
     "test:coverage": "vitest run --c vitest.config.run.ts",
     "--- 🎗️ Lint ---": "",
     "lint": "eslint src/*.ts",
+    "typecheck": "tsc --noEmit",
     "--- 🤓 Developer Tools ---": "",
     "build": "tsc -p tsconfig.build.json"
   },
