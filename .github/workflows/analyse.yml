@@ -113,3 +113,22 @@ jobs:
 
       - name: Build
         uses: ./.github/actions/build
+
+  # Installs the packed Nuxt package in a new app, like a user would
+  verify-package:
+    name: Verify package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build packages
+        run: pnpm -r --filter "./packages/*" run build
+
+      - name: Verify package
+        run: pnpm verify:package
