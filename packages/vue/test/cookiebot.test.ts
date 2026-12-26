@@ -132,6 +132,38 @@ describe("Cookiebot - composable", () => {
     expect(cbId).toContain(import.meta.env.VITE_COOKIEBOT_ID);
   });
 
+  test("Adds the consent banner as the first child of head", async () => {
+    const existingScript = document.createElement("script");
+    document.head.prepend(existingScript);
+
+    const wrapper = await mount(CookiebotComponent, {
+      global: {
+        plugins: [
+          [cookieBot, { cookiebotId: import.meta.env.VITE_COOKIEBOT_ID }],
+        ],
+      },
+    });
+
+    await wrapper.vm.consentBanner();
+
+    const script = document.head.firstElementChild as HTMLScriptElement;
+
+    expect(script.id).toBe("AppCookiebotConsentBanner");
+    expect(script.async).toBe(false);
+    expect(script.getAttribute("fetchpriority")).toBe("high");
+
+    await wrapper.vm.resetConsentBanner();
+
+    expect(document.head.firstElementChild?.id).toBe(
+      "AppCookiebotConsentBanner",
+    );
+    expect(
+      document.querySelectorAll("#AppCookiebotConsentBanner"),
+    ).toHaveLength(1);
+
+    existingScript.remove();
+  });
+
   test("Injects cookiedeclaration accordingly", async () => {
     const wrapper = await mount(CookiebotComponent, {
       global: {

@@ -92,12 +92,19 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
           name: "data-cbid",
           value: _options.cookiebotId ?? "",
         },
+        {
+          name: "fetchpriority",
+          value: "high",
+        },
         ...additionalSettings,
       ],
       CONSENT_BANNER_URL,
+      // Runs before other scripts that are added later and keep their order
+      false,
     );
 
-    await document.body.appendChild(script);
+    // Cookiebot can only block scripts that run after it
+    document.head.prepend(script);
 
     processingCB.value = false;
   }
@@ -170,7 +177,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   }
 
   async function destroyConsentBanner() {
-    await removeScript(document.body, CB_NAME);
+    await removeScript(document.head, CB_NAME);
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
