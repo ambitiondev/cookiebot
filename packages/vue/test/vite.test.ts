@@ -72,6 +72,7 @@ describe("Vite plugin", () => {
     expect(first).toContain('id="AppCookiebotConsentBanner"');
     expect(first).toContain('data-cbid="test-id"');
     expect(first).toContain('data-blockingmode="auto"');
+    expect(first).toContain('data-autoblock-injected-scripts="true"');
     expect(first).toContain('data-consentmode="disabled"');
     expect(first).not.toMatch(/async|defer/);
 

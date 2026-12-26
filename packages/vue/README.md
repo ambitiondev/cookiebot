@@ -44,7 +44,7 @@ onMounted(() => {
 
 ### Block scripts before consent
 
-By default, Cookiebot only blocks the scripts that you mark yourself. To block all other scripts in your `index.html` automatically as well, add the Vite plugin. It puts Cookiebot before all other scripts:
+By default, Cookiebot only blocks the scripts that you mark yourself. To automatically block the scripts that Cookiebot found in a scan of your website as well, add the Vite plugin. It puts Cookiebot before all other scripts:
 
 ```ts
 import { cookiebot } from "@ambitiondev/vue-cookiebot/vite";

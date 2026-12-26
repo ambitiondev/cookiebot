@@ -44,6 +44,10 @@ export function getBannerAttributes(
     "data-cbid": options.cookiebotId ?? "",
     fetchpriority: "high",
     ...getOptionAttributes(options),
+    // Also block scripts that are added by JavaScript
+    ...(options.blockingMode === "auto" && {
+      "data-autoblock-injected-scripts": "true",
+    }),
   };
 }
 
