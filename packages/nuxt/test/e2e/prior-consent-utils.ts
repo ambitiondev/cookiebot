@@ -19,46 +19,59 @@ export const TRACKERS = [
   "config-body",
   "config-inline",
   "marked",
+  "marked-inline",
   "page",
   "page-critical",
 ];
 
 /**
- * Stand-in for uc.js that holds back scripts like the real one. With blocking
- * mode "auto" that's every script that comes after it and isn't marked as
- * "ignore". Otherwise it's only the scripts that are marked with a category.
+ * Stand-in for uc.js that holds back scripts like the real one. It never touches
+ * scripts that have a `data-cookieconsent` attribute, until it runs them.
+ *
+ * The real one only keeps holding back scripts that Cookiebot found in a scan of
+ * the website, and releases the others. Here, every custom script counts as found.
  */
 const fakeBlockingBanner = `
   window.__ran.push("cookiebot");
 
-  const auto = document.currentScript.dataset.blockingmode === "auto";
-  const held = new Set();
+  const { blockingmode, autoblockInjectedScripts } =
+    document.currentScript.dataset;
+  const auto = blockingmode === "auto";
+  const injected = new WeakSet();
+  const clones = new WeakSet();
 
   function hold(node) {
-    if (!(node instanceof HTMLScriptElement)) return;
+    if (!(node instanceof HTMLScriptElement) || clones.has(node)) return;
+    if (!auto || window.Cookiebot.consented) return;
+    if (node.hasAttribute("data-cookieconsent")) return;
     if (node.src.startsWith("https://consent.cookiebot.com/")) return;
+    if (!["", "module", "text/javascript"].includes(node.type)) return;
 
-    const category = node.dataset.cookieconsent;
-    const executable = ["", "module", "text/javascript"].includes(node.type);
-
-    if (category === "ignore") return;
-    if (category || (auto && executable && !window.Cookiebot.consented)) {
-      node.type = "text/plain";
-      held.add(node);
-    }
+    node.type = "text/plain";
+    node.dataset.cookieconsent = "marketing";
   }
 
   // Scripts in the HTML
   new MutationObserver((records) =>
-    records.forEach((record) => record.addedNodes.forEach(hold)),
+    records.forEach((record) =>
+      record.addedNodes.forEach((node) => injected.has(node) || hold(node)),
+    ),
   ).observe(document, { childList: true, subtree: true });
 
-  // Scripts added by JavaScript, which run before the observer sees them
+  // Scripts added by JavaScript, which are only held back with an extra option
+  const { createElement } = document;
+
+  document.createElement = function (...args) {
+    const element = createElement.apply(this, args);
+    injected.add(element);
+    return element;
+  };
+
   for (const method of ["appendChild", "insertBefore"]) {
     const original = Node.prototype[method];
 
     Node.prototype[method] = function (node, ...rest) {
-      hold(node);
+      if (autoblockInjectedScripts === "true") hold(node);
       return original.call(this, node, ...rest);
     };
   }
@@ -67,15 +80,22 @@ const fakeBlockingBanner = `
     consented: false,
     declined: false,
     runScripts() {
-      for (const node of held) {
-        const script = document.createElement("script");
+      const marked = document.querySelectorAll(
+        'script[type="text/plain"][data-cookieconsent]',
+      );
+
+      for (const node of marked) {
+        if (!window.Cookiebot.consented) return;
+
+        // Keeps all attributes, except for the type
+        const script = createElement.call(document, "script");
 
         for (const { name, value } of node.attributes) {
-          if (name !== "type") script.setAttribute(name, value);
+          script.setAttribute(name, value);
         }
-        script.dataset.cookieconsent = "ignore";
+        script.type = "text/javascript";
         script.text = node.text;
-        held.delete(node);
+        clones.add(script);
         node.replaceWith(script);
       }
     },

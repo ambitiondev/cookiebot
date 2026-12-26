@@ -21,7 +21,7 @@ describe("prior consent with manual blocking", async () => {
   test("only blocks marked scripts until consent", async () => {
     const page = await openTrackedPage("/");
     const ran = await getRanScripts(page);
-    const unmarked = TRACKERS.filter((name) => name !== "marked");
+    const unmarked = TRACKERS.filter((name) => !name.startsWith("marked"));
 
     expect(ran[0]).toBe("cookiebot");
     expect(ran.slice(1).toSorted()).toEqual(unmarked);

@@ -24,6 +24,11 @@ export default defineNuxtConfig({
           type: "text/plain",
           "data-cookieconsent": "marketing",
         },
+        {
+          innerHTML: "window.__track('marked-inline')",
+          type: "text/plain",
+          "data-cookieconsent": "marketing",
+        },
       ],
     },
   },
