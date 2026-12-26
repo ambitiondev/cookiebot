@@ -4,28 +4,21 @@ import {
   COOKIE_DECLARATION_URL,
   createScriptWithOptions,
   removeScript,
-  isScriptAttribute,
   type ICookiebotPluginOptions,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
 import { inject, ref, unref, warn, type MaybeRef } from "vue";
 
-const CB_NAME = "AppCookiebotConsentBanner";
+// Local
+import {
+  BANNER_ID,
+  getBannerAttributes,
+  getOptionAttributes,
+  toScriptAttributes,
+  VITE_ATTRIBUTE,
+} from "./attributes.js";
+
 const CD_NAME = "AppCookiebotCookieDeclaration";
-
-function normalizeConsentModeAttribute(
-  consentmode: ICookiebotPluginOptions["consentmode"] | undefined,
-) {
-  if (consentmode === false || consentmode === "disabled") {
-    return "disabled";
-  }
-
-  if (consentmode === true) {
-    return "true";
-  }
-
-  return undefined;
-}
 
 export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   const pluginOptions = inject<Partial<ICookiebotPluginOptions>>(
@@ -54,50 +47,19 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
 
     processingCB.value = true;
 
-    if (document.getElementById(CB_NAME) !== null) {
+    const existingScript = document.getElementById(BANNER_ID);
+
+    if (existingScript) {
       processingCB.value = false;
+
+      // The Vite plugin has already added the banner, so there's nothing to do
+      if (existingScript.hasAttribute(VITE_ATTRIBUTE)) return;
+
       return warn("Consent banner already initialized. Skipping...");
     }
 
-    const additionalSettings = [
-      {
-        name: "data-type",
-        value: _options.type,
-      },
-      {
-        name: "data-level",
-        value: _options.level,
-      },
-      {
-        name: "data-culture",
-        value: _options.culture,
-      },
-      {
-        name: "data-blockingmode",
-        value: _options.blockingMode,
-      },
-      {
-        name: "data-consentmode",
-        value: normalizeConsentModeAttribute(_options.consentmode),
-      },
-    ].filter((value) => isScriptAttribute(value));
-
     const script = await createScriptWithOptions(
-      [
-        {
-          name: "id",
-          value: CB_NAME,
-        },
-        {
-          name: "data-cbid",
-          value: _options.cookiebotId ?? "",
-        },
-        {
-          name: "fetchpriority",
-          value: "high",
-        },
-        ...additionalSettings,
-      ],
+      toScriptAttributes(getBannerAttributes(_options)),
       CONSENT_BANNER_URL,
       // Runs before other scripts that are added later and keep their order
       false,
@@ -138,35 +100,11 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
       return warn("Consent page already initialized. Skipping...");
     }
 
-    const _settings = [
-      {
-        name: "data-cp-id",
-        value: CD_NAME,
-      },
-      {
-        name: "data-type",
-        value: _options.type,
-      },
-      {
-        name: "data-level",
-        value: _options.level,
-      },
-      {
-        name: "data-culture",
-        value: _options.culture,
-      },
-      {
-        name: "data-blockingmode",
-        value: _options.blockingMode,
-      },
-      {
-        name: "data-consentmode",
-        value: normalizeConsentModeAttribute(_options.consentmode),
-      },
-    ].filter((value) => value && isScriptAttribute(value));
-
     const script = await createScriptWithOptions(
-      _settings,
+      toScriptAttributes({
+        "data-cp-id": CD_NAME,
+        ...getOptionAttributes(_options),
+      }),
       COOKIE_DECLARATION_URL(_options.cookiebotId),
       true,
     );
@@ -177,7 +115,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   }
 
   async function destroyConsentBanner() {
-    await removeScript(document.head, CB_NAME);
+    await removeScript(document.head, BANNER_ID);
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {

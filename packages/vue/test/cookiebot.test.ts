@@ -164,6 +164,36 @@ describe("Cookiebot - composable", () => {
     existingScript.remove();
   });
 
+  test("Uses the consent banner that the Vite plugin has added", async () => {
+    const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
+    const script = document.createElement("script");
+    script.id = "AppCookiebotConsentBanner";
+    script.setAttribute("data-cookiebot-vite", "");
+    document.head.prepend(script);
+    spy.mockClear();
+
+    const wrapper = await mount(CookiebotComponent, {
+      global: {
+        plugins: [
+          [cookieBot, { cookiebotId: import.meta.env.VITE_COOKIEBOT_ID }],
+        ],
+      },
+    });
+
+    await wrapper.vm.consentBanner();
+
+    const banners = () =>
+      document.querySelectorAll("#AppCookiebotConsentBanner");
+
+    expect(Array.from(banners())).toEqual([script]);
+    expect(spy).not.toHaveBeenCalled();
+
+    await wrapper.vm.resetConsentBanner();
+
+    expect(banners()).toHaveLength(1);
+    expect(script.isConnected).toBe(false);
+  });
+
   test("Injects cookiedeclaration accordingly", async () => {
     const wrapper = await mount(CookiebotComponent, {
       global: {
