@@ -132,6 +132,68 @@ describe("Cookiebot - composable", () => {
     expect(cbId).toContain(import.meta.env.VITE_COOKIEBOT_ID);
   });
 
+  test("Adds the consent banner as the first child of head", async () => {
+    const existingScript = document.createElement("script");
+    document.head.prepend(existingScript);
+
+    const wrapper = await mount(CookiebotComponent, {
+      global: {
+        plugins: [
+          [cookieBot, { cookiebotId: import.meta.env.VITE_COOKIEBOT_ID }],
+        ],
+      },
+    });
+
+    await wrapper.vm.consentBanner();
+
+    const script = document.head.firstElementChild as HTMLScriptElement;
+
+    expect(script.id).toBe("AppCookiebotConsentBanner");
+    expect(script.async).toBe(false);
+    expect(script.getAttribute("fetchpriority")).toBe("high");
+
+    await wrapper.vm.resetConsentBanner();
+
+    expect(document.head.firstElementChild?.id).toBe(
+      "AppCookiebotConsentBanner",
+    );
+    expect(
+      document.querySelectorAll("#AppCookiebotConsentBanner"),
+    ).toHaveLength(1);
+
+    existingScript.remove();
+  });
+
+  test("Uses the consent banner that the Vite plugin has added", async () => {
+    const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
+    const script = document.createElement("script");
+    script.id = "AppCookiebotConsentBanner";
+    script.setAttribute("data-cookiebot-vite", "");
+    document.head.prepend(script);
+    spy.mockClear();
+
+    const wrapper = await mount(CookiebotComponent, {
+      global: {
+        plugins: [
+          [cookieBot, { cookiebotId: import.meta.env.VITE_COOKIEBOT_ID }],
+        ],
+      },
+    });
+
+    await wrapper.vm.consentBanner();
+
+    const banners = () =>
+      document.querySelectorAll("#AppCookiebotConsentBanner");
+
+    expect(Array.from(banners())).toEqual([script]);
+    expect(spy).not.toHaveBeenCalled();
+
+    await wrapper.vm.resetConsentBanner();
+
+    expect(banners()).toHaveLength(1);
+    expect(script.isConnected).toBe(false);
+  });
+
   test("Injects cookiedeclaration accordingly", async () => {
     const wrapper = await mount(CookiebotComponent, {
       global: {

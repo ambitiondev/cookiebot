@@ -13,9 +13,12 @@ import {
 
 // utils
 import { useBannerScript } from "./banner-script";
+import { addScriptKeys } from "./script-keys";
 
 export default defineNuxtPlugin(async (nuxtApp) => {
   const { $i18n } = nuxtApp;
+
+  addScriptKeys();
 
   if (autoConsentBanner) {
     useBannerScript(
@@ -33,11 +36,14 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   }
 
   nuxtApp.hook("page:finish", () => {
-    if (
-      typeof window?.Cookiebot?.runScripts === "function" &&
-      window?.Cookiebot?.consented === true
-    ) {
-      window?.Cookiebot?.runScripts();
-    }
+    // Wait until Nuxt has added the scripts of the new page
+    setTimeout(() => {
+      if (
+        typeof window?.Cookiebot?.runScripts === "function" &&
+        window?.Cookiebot?.consented === true
+      ) {
+        window?.Cookiebot?.runScripts();
+      }
+    });
   });
 });
