@@ -7,7 +7,14 @@ import {
   type ICookiebotPluginOptions,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
-import { inject, ref, unref, warn, type MaybeRef } from "vue";
+import {
+  getCurrentInstance,
+  inject,
+  ref,
+  unref,
+  warn,
+  type MaybeRef,
+} from "vue";
 
 // Local
 import {
@@ -17,6 +24,8 @@ import {
   toScriptAttributes,
   VITE_ATTRIBUTE,
 } from "./attributes.js";
+import { runScriptsAfterNavigation } from "./router.js";
+import { getViteOptions } from "./vite-options.js";
 
 const CD_NAME = "AppCookiebotCookieDeclaration";
 
@@ -25,14 +34,20 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
     "cookieBotOptions",
     {},
   );
-  const _options = {
+  const viteOptions = getViteOptions();
+  const _options: Partial<ICookiebotPluginOptions> = {
+    ...viteOptions,
     ...pluginOptions,
     ...settings,
   };
 
+  // With the Vite plugin, app.use() isn't needed. So do its work here.
+  const app = getCurrentInstance()?.appContext.app;
+  if (viteOptions && app) runScriptsAfterNavigation(app);
+
   if (typeof _options.cookiebotId === "undefined") {
     warn(
-      "No settings have been found. Did you forget to instantiate the plugin in your app definition (app.use(...))?",
+      "No settings have been found. Did you forget to add the Vite plugin, or to instantiate the plugin in your app definition (app.use(...))?",
     );
   }
 
@@ -115,6 +130,10 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   }
 
   async function destroyConsentBanner() {
+    window.Cookiebot = undefined;
+    window.CookieConsent = undefined;
+    window.CookieConsentDialog = undefined;
+
     await removeScript(document.head, BANNER_ID);
   }
 
