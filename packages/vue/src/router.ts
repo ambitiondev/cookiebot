@@ -1,6 +1,12 @@
-import type { App } from "vue";
+import { nextTick, type App } from "vue";
 
 const apps = new WeakSet<App>();
+
+function runScripts() {
+  if (typeof window.Cookiebot?.runScripts === "function") {
+    window.Cookiebot.runScripts();
+  }
+}
 
 /** Let Cookiebot run the marked scripts of the next page after a navigation */
 export function runScriptsAfterNavigation(app: App) {
@@ -9,17 +15,13 @@ export function runScriptsAfterNavigation(app: App) {
 
   apps.add(app);
 
-  requestAnimationFrame(() => {
-    if (typeof app.config.globalProperties.$router === "object") {
-      app.config.globalProperties.$router.afterEach(() => {
-        if ("Cookiebot" in window) {
-          requestAnimationFrame(() => {
-            if (typeof window.Cookiebot?.runScripts === "function") {
-              window.Cookiebot.runScripts();
-            }
-          });
-        }
-      });
-    }
+  // Wait until the app has added its router
+  setTimeout(() => {
+    app.config.globalProperties.$router?.afterEach(async () => {
+      // Wait until Vue has rendered the new page. Unhead adds the scripts of
+      // useHead() in a timeout after that, so ours has to start later.
+      await nextTick();
+      setTimeout(runScripts);
+    });
   });
 }
