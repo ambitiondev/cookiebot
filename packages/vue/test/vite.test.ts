@@ -1,9 +1,18 @@
 // @vitest-environment node
 
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { build, createServer, type InlineConfig, type Plugin } from "vite";
-import { describe, expect, test, vi } from "vitest";
+import {
+  build,
+  createServer,
+  loadEnv,
+  type InlineConfig,
+  type Plugin,
+} from "vite";
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 import { cookiebot } from "../src/vite";
 
@@ -95,5 +104,56 @@ describe("Vite plugin", () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("No Cookiebot ID found"),
     );
+  });
+});
+
+describe("Cookiebot ID from the environment", () => {
+  // Not the usual names, because those can be set where the tests run
+  let dir: string;
+
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), "vue-cookiebot-"));
+    await writeFile(
+      join(dir, ".env"),
+      "VITE_TEST_ID=vite-id\nTEST_ID=default-id\n",
+    );
+    await writeFile(join(dir, ".env.staging"), "TEST_ID=staging-id\n");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  afterAll(() => rm(dir, { recursive: true }));
+
+  const getHtml = (cookiebotId: string) =>
+    getBuildHtml({ plugins: [cookiebot({ cookiebotId })] });
+
+  test("uses a variable with the VITE_ prefix", async () => {
+    const env = loadEnv("production", dir);
+
+    expect(await getHtml(env.VITE_TEST_ID)).toContain(
+      'data-cbid="vite-id"',
+    );
+  });
+
+  test("uses a variable without the prefix, also per environment", async () => {
+    const production = loadEnv("production", dir, "");
+    const staging = loadEnv("staging", dir, "");
+
+    expect(await getHtml(production.TEST_ID)).toContain(
+      'data-cbid="default-id"',
+    );
+    expect(await getHtml(staging.TEST_ID)).toContain(
+      'data-cbid="staging-id"',
+    );
+  });
+
+  test("prefers a variable from the host over the .env file", async () => {
+    vi.stubEnv("TEST_ID", "host-id");
+
+    const env = loadEnv("production", dir, "");
+
+    expect(await getHtml(env.TEST_ID)).toContain('data-cbid="host-id"');
   });
 });
