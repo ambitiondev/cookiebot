@@ -2,6 +2,7 @@
 import {
   addImports,
   addPlugin,
+  addServerPlugin,
   addTemplate,
   createResolver,
   defineNuxtModule,
@@ -99,6 +100,8 @@ export default defineNuxtModule<ModuleOptions>({
 
     // Append, so the i18n plugin has set the locale before ours reads it
     addPlugin({ src: resolve(runtimeDir, "plugin") }, { append: true });
+
+    addServerPlugin(resolve(runtimeDir, "server/ignore-nuxt-scripts"));
 
     addImports({
       name: "useCookiebot",

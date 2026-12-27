@@ -26,8 +26,11 @@ export function useBannerScript(
       // Cookiebot adds an ID to its own script tag. Without a key, the tag from
       // the server is no longer recognized after that and gets added twice.
       key: `cookiebot-${generation}`,
-      // Cookiebot can only block scripts that come after it
-      tagPriority: "critical",
+      // Cookiebot can only block scripts that run after it. So it has to be the
+      // first tag, and the browser has to wait for it.
+      tagPriority: -1000,
+      async: false,
+      defer: false,
     },
     { trigger },
   );

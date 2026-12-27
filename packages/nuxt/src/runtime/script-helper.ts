@@ -28,6 +28,9 @@ export const buildConsentBannerScriptOptions = (
   "data-level": options.level,
   "data-culture": options.culture,
   "data-blockingmode": options.blockingMode,
+  // Also block scripts that are added by JavaScript, like those of the next page
+  "data-autoblock-injected-scripts":
+    options.blockingMode === "auto" ? "true" : undefined,
   "data-consentmode":
     options.consentmode === false ||
     (typeof options.consentmode === "string" &&

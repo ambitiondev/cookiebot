@@ -8,39 +8,31 @@ Add the Cookiebot consent banner and cookie declaration to your Vue 3 app.
 npm install @ambitiondev/vue-cookiebot
 ```
 
-Register the plugin with your Cookiebot ID:
+Add the Vite plugin with your Cookiebot ID:
 
 ```ts
-import { cookieBot } from "@ambitiondev/vue-cookiebot";
-import { createApp } from "vue";
+// vite.config.ts
+import { cookiebot } from "@ambitiondev/vue-cookiebot/vite";
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
 
-import App from "./App.vue";
-
-const app = createApp(App);
-
-app.use(cookieBot, {
-  cookiebotId: "YOUR_COOKIEBOT_ID",
+export default defineConfig({
+  plugins: [
+    vue(),
+    cookiebot({
+      cookiebotId: "YOUR_COOKIEBOT_ID",
+    }),
+  ],
 });
-
-app.mount("#app");
 ```
+
+That's all. The consent banner shows up, and `useCookiebot()` uses the same options in your components.
 
 ## Usage
 
-### Consent banner
+### Block scripts before consent
 
-```vue
-<script setup lang="ts">
-import { useCookiebot } from "@ambitiondev/vue-cookiebot";
-import { onMounted } from "vue";
-
-const { consentBanner } = useCookiebot();
-
-onMounted(() => {
-  consentBanner();
-});
-</script>
-```
+By default, Cookiebot only blocks the scripts that you mark yourself. Set `blockingMode: "auto"` to also block the scripts that Cookiebot found in a scan of your website. Read more about [prior consent](https://vue-nuxt-cookiebot.netlify.app/vue/prior-consent).
 
 ### Cookie declaration
 
@@ -60,6 +52,40 @@ onMounted(() => {
 <template>
   <div ref="declaration"></div>
 </template>
+```
+
+## Without the Vite plugin
+
+The Vite plugin adds Cookiebot to your `index.html`. If you use another bundler, or if your backend creates the HTML, add the plugin to your Vue app instead:
+
+```ts
+import { cookieBot } from "@ambitiondev/vue-cookiebot";
+import { createApp } from "vue";
+
+import App from "./App.vue";
+
+const app = createApp(App);
+
+app.use(cookieBot, {
+  cookiebotId: "YOUR_COOKIEBOT_ID",
+});
+
+app.mount("#app");
+```
+
+And show the banner in your root component:
+
+```vue
+<script setup lang="ts">
+import { useCookiebot } from "@ambitiondev/vue-cookiebot";
+import { onMounted } from "vue";
+
+const { consentBanner } = useCookiebot();
+
+onMounted(() => {
+  consentBanner();
+});
+</script>
 ```
 
 ## Documentation

@@ -1,108 +1,111 @@
 // @vitest-environment jsdom
 
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { createApp, h, ref } from "vue";
 
 import { cookieBot } from "../src";
 
+type Hook = () => Promise<void>;
+
+function installPlugin() {
+  const afterEachNavigation = vi.fn<(hook: Hook) => void>();
+  const provide = vi.fn();
+  const app = {
+    provide,
+    config: {
+      globalProperties: { $router: { afterEach: afterEachNavigation } },
+    },
+  };
+
+  cookieBot.install(app as never, { cookiebotId: "test-id" });
+  vi.runAllTimers();
+
+  return {
+    provide,
+    afterEachNavigation,
+    navigate: async () => {
+      await afterEachNavigation.mock.calls[0]?.[0]();
+      vi.runAllTimers();
+    },
+  };
+}
+
 describe("cookieBot plugin", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    window.Cookiebot = undefined;
+  });
+
   test("runs Cookiebot scripts after router navigation", async () => {
     const runScripts = vi.fn();
-    const afterEach = vi.fn();
-    const provide = vi.fn();
-    const requestAnimationFrameSpy = vi
-      .spyOn(window, "requestAnimationFrame")
-      .mockImplementation((callback: FrameRequestCallback) => {
-        callback(0);
-        return 1;
-      });
+    window.Cookiebot = { runScripts } as unknown as typeof window.Cookiebot;
 
-    window.Cookiebot = {
-      runScripts,
-    } as unknown as typeof window.Cookiebot;
-
-    const app = {
-      provide,
-      config: {
-        globalProperties: {
-          $router: {
-            afterEach,
-          },
-        },
-      },
-    };
-
-    cookieBot.install(app as never, { cookiebotId: "test-id" } as never);
+    const { afterEachNavigation, navigate, provide } = installPlugin();
 
     expect(provide).toHaveBeenCalledWith("cookieBotOptions", {
       cookiebotId: "test-id",
     });
-    expect(afterEach).toHaveBeenCalledTimes(1);
+    expect(afterEachNavigation).toHaveBeenCalledTimes(1);
 
-    const navigationHook = afterEach.mock.calls[0]?.[0];
-    expect(typeof navigationHook).toBe("function");
-    await navigationHook();
+    await navigate();
     expect(runScripts).toHaveBeenCalledTimes(1);
-    requestAnimationFrameSpy.mockRestore();
   });
 
-  test("does nothing when Cookiebot runScripts is unavailable", () => {
-    const afterEach = vi.fn();
-    const requestAnimationFrameSpy = vi
-      .spyOn(window, "requestAnimationFrame")
-      .mockImplementation((callback: FrameRequestCallback) => {
-        callback(0);
-        return 1;
-      });
-
+  test("does nothing when Cookiebot runScripts is unavailable", async () => {
     window.Cookiebot = {} as typeof window.Cookiebot;
 
-    const app = {
-      provide: vi.fn(),
-      config: {
-        globalProperties: {
-          $router: {
-            afterEach,
-          },
-        },
-      },
-    };
-
-    cookieBot.install(app as never, { cookiebotId: "test-id" } as never);
-
-    const navigationHook = afterEach.mock.calls[0]?.[0];
-    expect(() => navigationHook()).not.toThrow();
-
-    requestAnimationFrameSpy.mockRestore();
+    await expect(installPlugin().navigate()).resolves.toBeUndefined();
   });
 
-  test("does nothing when Cookiebot is missing on window", () => {
-    const afterEach = vi.fn();
-    const requestAnimationFrameSpy = vi
-      .spyOn(window, "requestAnimationFrame")
-      .mockImplementation((callback: FrameRequestCallback) => {
-        callback(0);
-        return 1;
-      });
-
+  test("does nothing when Cookiebot is missing on window", async () => {
     // Ensure the "Cookiebot" property is not present at all.
     delete (window as Partial<Window>).Cookiebot;
 
-    const app = {
-      provide: vi.fn(),
-      config: {
-        globalProperties: {
-          $router: {
-            afterEach,
-          },
-        },
+    await expect(installPlugin().navigate()).resolves.toBeUndefined();
+  });
+
+  test("does nothing without a router", () => {
+    const app = createApp({ render: () => h("div") });
+
+    cookieBot.install(app, { cookiebotId: "test-id" });
+    expect(() => vi.runAllTimers()).not.toThrow();
+  });
+
+  test("waits for scripts that the new page adds in a timeout", async () => {
+    // Unhead adds the scripts of useHead() like this
+    const events: string[] = [];
+    const page = ref("home");
+    const About = {
+      setup() {
+        setTimeout(() => events.push("script added"));
+        return () => h("p", "About");
       },
     };
+    const app = createApp({
+      render: () => (page.value === "home" ? h("p", "Home") : h(About)),
+    });
+    let hook: Hook | undefined;
 
-    cookieBot.install(app as never, { cookiebotId: "test-id" } as never);
+    window.Cookiebot = {
+      runScripts: () => events.push("runScripts"),
+    } as unknown as typeof window.Cookiebot;
+    app.config.globalProperties.$router = {
+      afterEach: (callback: Hook) => (hook = callback),
+    } as never;
+    app.use(cookieBot, { cookiebotId: "test-id" });
+    app.mount(document.createElement("div"));
+    vi.runAllTimers();
 
-    const navigationHook = afterEach.mock.calls[0]?.[0];
-    expect(() => navigationHook()).not.toThrow();
+    // Vue Router changes the page right before it calls the hook
+    page.value = "about";
+    await hook?.();
+    vi.runAllTimers();
 
-    requestAnimationFrameSpy.mockRestore();
+    expect(events).toEqual(["script added", "runScripts"]);
+    app.unmount();
   });
 });

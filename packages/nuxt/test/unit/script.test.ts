@@ -19,7 +19,16 @@ describe("buildConsentBannerScriptOptions", () => {
     expect(result["data-level"]).toBe("strict");
     expect(result["data-culture"]).toBe("en-US");
     expect(result["data-blockingmode"]).toBe("auto");
+    expect(result["data-autoblock-injected-scripts"]).toBe("true");
     expect(result["data-consentmode"]).toBe("true");
+  });
+
+  test("should only block injected scripts with automatic blocking", () => {
+    const result = buildConsentBannerScriptOptions("test-id", {
+      blockingMode: "none",
+    });
+
+    expect(result["data-autoblock-injected-scripts"]).toBeUndefined();
   });
 
   test("should map consentmode false to disabled", () => {
