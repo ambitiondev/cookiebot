@@ -43,20 +43,18 @@ orientation: horizontal
 :::code-group
 
 ```typescript [vue]
-// Vendor
-import { cookieBot } from '@ambitiondev/vue-cookiebot';
-import { createApp } from 'vue';
+import { cookiebot } from '@ambitiondev/vue-cookiebot/vite';
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
 
-// Components
-import App from './App.vue';
-
-const app = createApp(App);
-
-app.use(cookieBot, {
-  cookiebotId: 'COOKIEBOT_ID_HERE',
+export default defineConfig({
+  plugins: [
+    vue(),
+    cookiebot({
+      cookiebotId: 'COOKIEBOT_ID_HERE',
+    }),
+  ],
 });
-
-app.mount('#app');
 ```
 
 ```typescript [nuxt]
