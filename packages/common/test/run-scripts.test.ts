@@ -15,7 +15,7 @@ async function expectRuns(count: number) {
 async function start() {
   vi.resetModules();
 
-  const { runNewScripts } = await import("../src");
+  const { runNewScripts } = await import("../src/run-scripts");
 
   runNewScripts();
   runNewScripts();

@@ -3,7 +3,7 @@ import {
   createCookiebot,
   getHtmlBannerOptions,
   mergeOptions,
-  runNewScripts,
+  watchPage,
   type ICookiebotPluginOptions,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
@@ -15,8 +15,9 @@ import { followCulture, stopFollowingCulture } from "./culture.js";
 export interface CookiebotSettings
   extends Omit<Partial<ICookiebotOptions>, "culture"> {
   /**
-   * Sets the language for the Cookiebot implementation. The consent banner
-   * follows it when you pass a ref, like the `locale` of vue-i18n.
+   * The language of Cookiebot, like `nl`. The consent banner follows it when you
+   * pass a ref, like the `locale` of vue-i18n. Use `page` to follow the language
+   * of your page, which is the `lang` of your `<html>` tag.
    */
   culture?: MaybeRef<string | undefined>;
 }
@@ -36,7 +37,7 @@ export function useCookiebot(settings?: CookiebotSettings) {
   }
 
   // With the Vite plugin, app.use() isn't needed. So do its work here.
-  if (viteOptions) runNewScripts();
+  if (viteOptions) watchPage();
 
   if (typeof getOptions().cookiebotId === "undefined") {
     warn(

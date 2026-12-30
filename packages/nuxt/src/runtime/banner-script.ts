@@ -1,6 +1,9 @@
 import { injectHead, useNuxtApp, useScript } from "#imports";
 import {
   CONSENT_BANNER_URL,
+  getPageCulture,
+  PAGE_CULTURE,
+  PAGE_CULTURE_ATTRIBUTE,
   setBannerCulture,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
@@ -33,19 +36,19 @@ function getBanner() {
 /**
  * Get the consent banner script. The plugin and all composables share the same
  * script, until it's destroyed. The options of the first one are used, except for
- * a culture that has to be followed: there, the last one is used.
+ * a culture that can change: there, the last one is used.
  */
 export function useBannerScript(
   getOptions: () => Partial<ICookiebotOptions>,
   trigger: "manual" | "server",
-  hasCultureRef = false,
+  canChangeCulture = false,
 ): ReturnType<typeof useScript> {
   const banner = getBanner();
   // Cookiebot adds an ID to its own script tag. Without a key, the tag from
   // the server is no longer recognized after that and gets added twice.
   const key = `cookiebot-${banner.generation}`;
 
-  if (import.meta.client && (hasCultureRef || !banner.scope)) {
+  if (import.meta.client && (canChangeCulture || !banner.scope)) {
     const head = injectHead();
 
     banner.scope?.stop();
@@ -60,12 +63,15 @@ export function useBannerScript(
         (culture) => {
           if (!culture) return;
 
+          const usesPage = culture === PAGE_CULTURE;
+
           entry.patch({
             script: [
               {
                 key,
                 src: CONSENT_BANNER_URL,
-                "data-culture": culture,
+                "data-culture": usesPage ? getPageCulture() : culture,
+                [PAGE_CULTURE_ATTRIBUTE]: String(usesPage),
                 tagDuplicateStrategy: "merge",
               },
             ],
@@ -73,7 +79,7 @@ export function useBannerScript(
           setBannerCulture(culture);
         },
         // The banner can already have another culture
-        { immediate: hasCultureRef },
+        { immediate: canChangeCulture },
       );
     });
   }

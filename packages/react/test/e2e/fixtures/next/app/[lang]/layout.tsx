@@ -23,7 +23,7 @@ export default async function Layout({ children, params }: LayoutProps) {
           <ConsentBanner
             cookiebotId={process.env.TEST_COOKIEBOT_ID ?? ""}
             blockingMode={process.env.TEST_BLOCKING_MODE as "auto" | "none"}
-            culture={lang}
+            culture={process.env.TEST_CULTURE ?? lang}
           />
         )}
         <HeadTrackers />

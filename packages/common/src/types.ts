@@ -65,7 +65,9 @@ export interface ICookiebotOptions {
    */
   consentmode: boolean | "disabled";
   /**
-   * Sets the language for the Cookiebot implementation
+   * The language of Cookiebot, like `nl`. Use `page` to follow the language of
+   * your page, which is the `lang` of your `<html>` tag. By default, Cookiebot
+   * uses the language of the browser.
    */
   culture: string;
   /**

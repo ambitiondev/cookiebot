@@ -13,6 +13,7 @@ import {
   addCookieDeclaration,
   clearCookiebot,
   createCookiebot,
+  PAGE_CULTURE,
   runCookiebotScripts,
 } from "@ambitiondev/cookiebot-common";
 
@@ -37,7 +38,7 @@ export function useCookiebot(settings?: CookiebotSettings) {
     return useBannerScript(
       () => getOptions(nuxtApp, settings),
       "manual",
-      isRef(settings?.culture),
+      isRef(settings?.culture) || settings?.culture === PAGE_CULTURE,
     );
   }
 

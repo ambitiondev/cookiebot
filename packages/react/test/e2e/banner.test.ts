@@ -143,6 +143,38 @@ describe.each(APPS)("banner in %s", (app) => {
   });
 });
 
+describe.each(APPS)('culture="page" in %s', (app) => {
+  const { getHtml, open } = setup(app, { TEST_CULTURE: "page" });
+
+  test("starts in the language of the page, and follows it", async () => {
+    const { errors, page } = await open("/declaration");
+    const content = page.locator(".CookieDeclaration");
+
+    // Before React starts
+    expect(await page.evaluate(() => window.__firstCulture)).toBe("en");
+    expect(await page.locator(DIALOG).textContent()).toBe("en");
+    await content.filter({ hasText: "en" }).waitFor();
+
+    if (app === "Next.js") {
+      await page.getByRole("link", { name: "nl page" }).click();
+    } else {
+      await switchLanguage(page);
+    }
+    await content.filter({ hasText: "nl" }).waitFor({ timeout: 3000 });
+    expect(await page.locator(DIALOG).textContent()).toBe("nl");
+    expect(await getCulture(page)).toBe("nl");
+
+    await navigate(page, "About");
+    expect(await getCulture(page)).toBe("nl");
+    expect(await getCalls(page)).toMatchObject({ load: 1 });
+    expect(errors).toEqual([]);
+  });
+
+  test("doesn't send \"page\" to Cookiebot", async () => {
+    expect(await getHtml()).not.toContain('data-culture="page"');
+  });
+});
+
 describe.each(APPS)("without <ConsentBanner> in %s", (app) => {
   const { getHtml, open } = setup(app, { TEST_BANNER: "false" });
 

@@ -16,8 +16,9 @@ import {
 export interface CookiebotSettings
   extends Omit<Partial<ICookiebotOptions>, "culture"> {
   /**
-   * Sets the language for the Cookiebot implementation, instead of the locale of
-   * i18n. The consent banner follows it when you pass a ref.
+   * The language of Cookiebot, like `nl`, instead of the locale of i18n. The
+   * consent banner follows it when you pass a ref. Use `page` to follow the
+   * language of your page, which is the `lang` of your `<html>` tag.
    */
   culture?: MaybeRef<string | undefined>;
 }

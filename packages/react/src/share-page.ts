@@ -14,6 +14,7 @@ export type SharedPage = Omit<Window, "CookieConsent"> & {
  *   the wrong ones and build the whole page again.
  * - Cookiebot replaces an element with a copy to block or run it. React crashes
  *   when it removes the original later, so the original is put back.
+ * - With `culture="page"`, the server doesn't know the language of the page.
  * - With automatic blocking, Cookiebot holds back every script that it doesn't
  *   know. Next.js and TanStack Start have no hook to mark the scripts of the app,
  *   so that happens here.
@@ -92,6 +93,16 @@ export function sharePage(
     ignore(script);
     // Cookiebot has already blocked it when the browser got its code later
     if (script.type === "text/plain") script.removeAttribute("type");
+  }
+
+  /** Cookiebot reads the language as soon as it runs, before React starts */
+  function setPageCulture(script: HTMLScriptElement) {
+    const { culture, pageCulture } = script.dataset;
+    const [language] = document.documentElement.lang.split(/[-_]/);
+
+    if (pageCulture && !culture && language) {
+      script.dataset.culture = language.toLowerCase();
+    }
   }
 
   /** The HTML can arrive in parts, so a script can be there before its code */
@@ -246,7 +257,10 @@ export function sharePage(
     if (autoBlocking) markUnfinishedScripts(records);
 
     for (const element of added) {
-      if (autoBlocking && isScript(element)) markAppScript(element);
+      if (isScript(element)) {
+        if (autoBlocking) markAppScript(element);
+        setPageCulture(element);
+      }
       hideCookiebot(element);
     }
 

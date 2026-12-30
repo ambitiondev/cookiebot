@@ -1,4 +1,5 @@
 import { getOptionAttributes } from "./attributes.js";
+import { getPageCulture, PAGE_CULTURE } from "./page-culture.js";
 import { createScript } from "./script.js";
 import type {
   ICookiebotPluginOptions,
@@ -9,13 +10,18 @@ import { COOKIE_DECLARATION_URL } from "./urls.js";
 const DECLARATION_ID = "AppCookiebotCookieDeclaration";
 const SELECTOR = `#${DECLARATION_ID}, [data-cp-id="${DECLARATION_ID}"]`;
 
+type DeclarationOptions = ICookiebotPluginOptions & ICookiebotScriptOptions;
+
+/** The declaration that follows the language of the page */
+let followed: { element: HTMLElement; options: DeclarationOptions } | undefined;
+
 /**
  * Add the cookie declaration to an element. Returns `false` if the element
  * already has one.
  */
 export function addCookieDeclaration(
   element: HTMLElement,
-  options: ICookiebotPluginOptions & ICookiebotScriptOptions,
+  options: DeclarationOptions,
 ) {
   if (element.querySelector(SELECTOR)) return false;
 
@@ -30,10 +36,26 @@ export function addCookieDeclaration(
     }),
   );
 
+  followed =
+    options.culture === PAGE_CULTURE ? { element, options } : undefined;
+
   return true;
 }
 
 /** Remove the cookie declaration, which is everything inside of the element */
 export function removeCookieDeclaration(element: HTMLElement) {
   element.innerHTML = "";
+}
+
+/** Load the declaration again when the page has another language */
+export function reloadCookieDeclaration() {
+  const script = followed?.element.querySelector<HTMLElement>(SELECTOR);
+
+  if (!followed || !script?.isConnected) return;
+  if (script.dataset.culture === getPageCulture()) return;
+
+  const { element, options } = followed;
+
+  removeCookieDeclaration(element);
+  addCookieDeclaration(element, options);
 }

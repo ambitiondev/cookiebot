@@ -71,6 +71,7 @@ export const fakeBanner = `(() => {
   }
 
   window.__calls.load++;
+  window.__firstCulture = tag.dataset.culture;
   window.__ran.push("cookiebot");
 
   function hold(script) {

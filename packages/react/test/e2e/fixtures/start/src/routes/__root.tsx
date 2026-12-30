@@ -15,6 +15,7 @@ import { LanguageContext } from "../language";
 const getConfig = createServerFn().handler(() => ({
   cookiebotId: process.env.TEST_COOKIEBOT_ID ?? "",
   blockingMode: process.env.TEST_BLOCKING_MODE as "auto" | "none",
+  culture: process.env.TEST_CULTURE,
   hasBanner: process.env.TEST_BANNER !== "false",
 }));
 
@@ -31,7 +32,7 @@ function RootLayout() {
   return (
     <html lang={language}>
       <head>
-        {hasBanner && <ConsentBanner {...options} culture={language} />}
+        {hasBanner && <ConsentBanner {...options} culture={options.culture ?? language} />}
         <HeadContent />
         <HeadTrackers />
       </head>
@@ -43,7 +44,7 @@ function RootLayout() {
           <Link to="/declaration">Declaration</Link>{" "}
           <button onClick={() => setLanguage("nl")}>nl</button>
         </nav>
-        <LanguageContext value={language}>
+        <LanguageContext value={options.culture ?? language}>
           <Outlet />
         </LanguageContext>
         <BodyTrackers />

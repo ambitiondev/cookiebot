@@ -13,6 +13,8 @@ declare global {
     /** Accept or decline everything, or accept one category */
     __answer: (answer: boolean | "statistics") => void;
     __calls: { load: number; renew: number; runScripts: number; show: number };
+    /** The language that Cookiebot started with */
+    __firstCulture?: string;
     /** Names of the scripts that ran, in order */
     __ran: string[];
     /** Whether the visitor gave consent on an earlier visit */

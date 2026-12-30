@@ -1,3 +1,8 @@
+import {
+  getPageCulture,
+  PAGE_CULTURE,
+  PAGE_CULTURE_ATTRIBUTE,
+} from "./page-culture.js";
 import { CONSENT_BANNER_URL } from "./urls.js";
 
 /**
@@ -30,18 +35,26 @@ const showBannerLater = () => setTimeout(showBanner);
 
 /**
  * Change the language of the consent banner. Call this every time the language
- * of the app changes.
+ * of the app changes. With `page`, it follows the language of the page.
  *
  * Cookiebot reads the language from its script tag every time it shows the
  * banner, so it doesn't have to be loaded again. A banner that is open is shown
  * again, a closed one stays closed.
  */
-export function setBannerCulture(culture: string) {
+export function setBannerCulture(option: string) {
   const script = document.querySelector<HTMLElement>(
     `script[src="${CONSENT_BANNER_URL}"]`,
   );
 
-  if (!script || script.dataset.culture === culture) return;
+  if (!script) return;
+
+  const usesPage = option === PAGE_CULTURE;
+  const culture = usesPage ? getPageCulture() : option;
+
+  if (usesPage) script.setAttribute(PAGE_CULTURE_ATTRIBUTE, "true");
+  else script.removeAttribute(PAGE_CULTURE_ATTRIBUTE);
+
+  if (!culture || script.dataset.culture === culture) return;
 
   script.dataset.culture = culture;
 

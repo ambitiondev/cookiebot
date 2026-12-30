@@ -180,6 +180,50 @@ describe("culture of the banner", () => {
   });
 });
 
+describe("culture of the page", () => {
+  beforeEach(() => {
+    document.documentElement.lang = "nl-NL";
+  });
+  afterEach(() => {
+    document.documentElement.lang = "";
+  });
+
+  test("is followed by the banner and the declaration", async () => {
+    const { container } = render(
+      <>
+        <ConsentBanner {...options} culture="page" />
+        <CookieDeclaration />
+      </>,
+    );
+    const getCultures = () => [
+      getBanner()?.dataset.culture,
+      container.querySelector("script")?.dataset.culture,
+    ];
+
+    await wait();
+    expect(getCultures()).toEqual(["nl", "nl"]);
+
+    document.documentElement.lang = "de-DE";
+    await wait();
+    expect(getCultures()).toEqual(["de", "de"]);
+  });
+
+  test("is followed again when a component with its own culture is gone", async () => {
+    render(<ConsentBanner {...options} culture="page" />);
+    await wait();
+
+    const { result, unmount } = setup({ culture: "es" });
+
+    await result.current.consentBanner();
+    document.documentElement.lang = "de";
+    await wait();
+    expect(getBanner()?.dataset.culture).toBe("es");
+
+    unmount();
+    expect(getBanner()?.dataset.culture).toBe("de");
+  });
+});
+
 test("keeps following the culture after <Activity> has hidden the component", async () => {
   let methods!: ReturnType<typeof useCookiebot>;
 

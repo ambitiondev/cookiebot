@@ -1,3 +1,8 @@
+import {
+  getPageCulture,
+  PAGE_CULTURE,
+  PAGE_CULTURE_ATTRIBUTE,
+} from "./page-culture.js";
 import type { ICookiebotOptions, ICookiebotScriptOptions } from "./types.js";
 
 type Attributes = Record<string, string>;
@@ -14,10 +19,12 @@ function normalizeConsentMode(consentmode?: ICookiebotOptions["consentmode"]) {
 export function getOptionAttributes(
   options: ICookiebotScriptOptions,
 ): Attributes {
+  const usesPage = options.culture === PAGE_CULTURE;
   const attributes = {
     "data-type": options.type,
     "data-level": options.level,
-    "data-culture": options.culture,
+    "data-culture": usesPage ? getPageCulture() : options.culture,
+    [PAGE_CULTURE_ATTRIBUTE]: usesPage ? "true" : undefined,
     "data-blockingmode": options.blockingMode,
     "data-consentmode": normalizeConsentMode(options.consentmode),
     nonce: options.nonce,

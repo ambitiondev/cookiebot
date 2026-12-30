@@ -33,6 +33,13 @@ test("reads the options of the banner in the HTML and keeps them", async () => {
   expect(getHtmlBannerOptions()).toMatchObject(options);
 });
 
+test("remembers that the banner follows the page", async () => {
+  document.head.innerHTML =
+    '<script id="AppCookiebotConsentBanner" data-cookiebot-html data-culture="nl" data-page-culture="true"></script>';
+
+  expect((await getOptions())()?.culture).toBe("page");
+});
+
 test("keeps a disabled consent mode", async () => {
   document.head.innerHTML =
     '<script id="AppCookiebotConsentBanner" data-cookiebot-html data-consentmode="disabled"></script>';

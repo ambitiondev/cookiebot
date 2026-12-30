@@ -195,3 +195,45 @@ test("a cookie declaration uses the culture of the moment it's added", async () 
 
   expect(element.querySelector("script")?.dataset.culture).toBe("nl");
 });
+
+describe("culture of the page", () => {
+  const setLanguage = async (language: string) => {
+    document.documentElement.lang = language;
+    await nextTick();
+  };
+
+  afterEach(() => setLanguage(""));
+
+  test("is followed by the banner and the declaration", async () => {
+    await setLanguage("nl-NL");
+
+    const { cookiebot } = setup({ culture: "page" });
+    const element = document.body.appendChild(document.createElement("div"));
+    const getCultures = () => [
+      getBanner()?.dataset.culture,
+      element.querySelector("script")?.dataset.culture,
+    ];
+
+    await cookiebot.consentBanner();
+    await cookiebot.cookieDeclaration(element);
+    expect(getCultures()).toEqual(["nl", "nl"]);
+
+    await setLanguage("de-DE");
+    expect(getCultures()).toEqual(["de", "de"]);
+  });
+
+  test("is followed instead of a ref from before", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => false);
+    await setLanguage("nl");
+
+    const culture = ref("en");
+
+    await setup({ culture }).cookiebot.consentBanner();
+    await setup({ culture: "page" }).cookiebot.consentBanner();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+
+    culture.value = "fr";
+    await nextTick();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+  });
+});

@@ -1,5 +1,6 @@
 import { getBannerAttributes } from "./attributes.js";
 import { BANNER_ID, HTML_BANNER_ATTRIBUTE } from "./banner.js";
+import { getCulture, PAGE_CULTURE } from "./page-culture.js";
 import { ignoreAppScripts } from "./script.js";
 import type { ICookiebotPluginOptions } from "./types.js";
 import { CONSENT_BANNER_URL } from "./urls.js";
@@ -42,6 +43,14 @@ function isAppScript(attributes: string, bundle?: Record<string, unknown>) {
     : !src || !/^(https?:)?\/\//.test(src);
 }
 
+/** The language of the page, for `culture: "page"` */
+function getHtmlCulture(html: string) {
+  const language = /<html\b[^>]*?\slang=["']?([\w-]+)/i.exec(html)?.[1];
+  const culture = getCulture(language);
+
+  return culture && { "data-culture": culture };
+}
+
 /**
  * Add Cookiebot to the HTML as the very first script, so it can block the
  * other scripts in the HTML as well.
@@ -73,6 +82,7 @@ export function createVitePlugin(
             attrs: {
               id: BANNER_ID,
               ...getBannerAttributes(options),
+              ...(options.culture === PAGE_CULTURE && getHtmlCulture(html)),
               src: CONSENT_BANNER_URL,
               [HTML_BANNER_ATTRIBUTE]: true,
             },

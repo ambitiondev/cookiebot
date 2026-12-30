@@ -5,5 +5,5 @@ interface PageProps {
 }
 
 export default async function Page({ params }: PageProps) {
-  return <DeclarationPage culture={(await params).lang} />;
+  return <DeclarationPage culture={process.env.TEST_CULTURE ?? (await params).lang} />;
 }

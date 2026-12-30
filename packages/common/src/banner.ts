@@ -1,3 +1,4 @@
+import { PAGE_CULTURE } from "./page-culture.js";
 import type { ICookiebotScriptOptions } from "./types.js";
 
 export const BANNER_ID = "AppCookiebotConsentBanner";
@@ -19,14 +20,21 @@ export function getHtmlBannerOptions() {
 
   if (!script?.hasAttribute(HTML_BANNER_ATTRIBUTE)) return undefined;
 
-  const { cbid, type, level, culture, blockingmode, consentmode } =
-    script.dataset;
+  const {
+    cbid,
+    type,
+    level,
+    culture,
+    pageCulture,
+    blockingmode,
+    consentmode,
+  } = script.dataset;
 
   options = {
     cookiebotId: cbid,
     type,
     level,
-    culture,
+    culture: pageCulture === "true" ? PAGE_CULTURE : culture,
     blockingMode: blockingmode,
     consentmode: consentmode === "true" ? true : consentmode,
     nonce: script.nonce || undefined,

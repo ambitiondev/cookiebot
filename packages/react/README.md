@@ -43,6 +43,10 @@ That's all. The consent banner shows up, and your other components use the same 
 
 By default, Cookiebot only blocks the scripts that you mark yourself. Set `blockingMode` to `"auto"` to also block the scripts that Cookiebot found in a scan of your website. Read more about [prior consent](https://vue-nuxt-cookiebot.netlify.app/react/prior-consent).
 
+### Language
+
+By default, Cookiebot uses the language of the visitor's browser. Set `culture` to `"page"` to use the `lang` of your `<html>` tag instead. The banner and declaration change with it. Make sure that your `lang` is right first. Read more about [languages](https://vue-nuxt-cookiebot.netlify.app/react/i18n).
+
 ### Cookie declaration
 
 ```tsx

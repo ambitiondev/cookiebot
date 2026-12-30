@@ -4,7 +4,8 @@ import {
   createCookiebot,
   getHtmlBannerOptions,
   mergeOptions,
-  runNewScripts,
+  PAGE_CULTURE,
+  watchPage,
   type ICookiebotScriptOptions,
 } from "@ambitiondev/cookiebot-common";
 import { useEffect, useState, type RefObject } from "react";
@@ -12,6 +13,7 @@ import { useEffect, useState, type RefObject } from "react";
 import {
   followCulture,
   stopFollowingCulture,
+  updateBannerCulture,
   updateCulture,
 } from "./culture.js";
 import { sharePageInBrowser } from "./head-script.js";
@@ -31,7 +33,7 @@ export function setBannerOptions(options: ICookiebotScriptOptions) {
 /** Everything that has to be ready before Cookiebot changes the app */
 export function startCookiebot() {
   sharePageInBrowser();
-  runNewScripts();
+  watchPage();
 }
 
 const getElement = (target: Target) =>
@@ -69,7 +71,14 @@ export function createComponentCookiebot(settings?: CookiebotSettings) {
       // React has hidden the component and shows it again
       if (isFollowed) followCulture(component, settings?.culture);
 
-      return () => stopFollowingCulture(component);
+      return () => {
+        stopFollowingCulture(component);
+
+        const { culture } = mergeOptions(getHtmlBannerOptions(), bannerOptions);
+
+        // The page doesn't have to change before the banner follows it again
+        if (culture === PAGE_CULTURE) updateBannerCulture(culture);
+      };
     },
     methods: {
       consentBanner,
