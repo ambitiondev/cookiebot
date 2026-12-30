@@ -49,16 +49,16 @@
 }
 
 .dark .logo-outer {
-  fill: #37538a;
+  fill: #4f7ad6;
 }
 .dark .logo-inner {
-  fill: #434664;
+  fill: #6f6bb8;
 }
 .dark .logo-outer-line {
-  fill: #6293fc;
+  fill: #8fb4ff;
 }
 .dark .logo-inner-line {
-  fill: #908cca;
+  fill: #bcb5ff;
 }
 
 .logo-text {
