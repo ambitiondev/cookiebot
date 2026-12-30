@@ -2,27 +2,29 @@
   <title>Cookiebot</title>
   <style>
     .logo-outer {
-      fill: #9ed5c9;
+      fill: #aec6f6;
     }
     .logo-inner {
-      fill: #b4c2d0;
+      fill: #b2aef5;
     }
     .logo-outer-line {
-      fill: #2c6b61;
+      fill: #1a56f5;
     }
     .logo-inner-line {
-      fill: #35495e;
+      fill: #6b54d5;
     }
     @media (prefers-color-scheme: dark) {
       .logo-outer {
-        fill: #3f756d;
+        fill: #37538a;
       }
       .logo-inner {
-        fill: #345552;
+        fill: #434664;
       }
-      .logo-outer-line,
+      .logo-outer-line {
+        fill: #6293fc;
+      }
       .logo-inner-line {
-        fill: #71d5c3;
+        fill: #908cca;
       }
     }
   </style>
