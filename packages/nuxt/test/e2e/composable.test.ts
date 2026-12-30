@@ -54,6 +54,22 @@ describe("composable", async () => {
     expect(await page.locator(DECLARATION_SCRIPT).count()).toBe(1);
   });
 
+  test("shows the cookie declaration of the next page during a transition", async () => {
+    const { page } = await openPage("/declaration/nl");
+    const nextPage = page.getByTestId("page-en");
+
+    await page.getByTestId("declaration-content").waitFor();
+    await page.getByTestId("to-en").click();
+    await page.getByTestId("page-nl").waitFor({ state: "detached" });
+
+    await nextPage
+      .getByTestId("declaration-content")
+      .waitFor({ timeout: 3000 });
+    expect(
+      await page.locator(DECLARATION_SCRIPT).getAttribute("data-culture"),
+    ).toBe("en");
+  });
+
   test("rejects a cookie declaration without an element and recovers", async () => {
     const { page } = await openPage("/composable");
 

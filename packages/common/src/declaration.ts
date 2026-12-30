@@ -7,17 +7,18 @@ const DECLARATION_ID = "AppCookiebotCookieDeclaration";
 const SELECTOR = `#${DECLARATION_ID}, [data-cp-id="${DECLARATION_ID}"]`;
 
 /**
- * Add the cookie declaration to an element. Returns `false` if there already is
- * one, because Cookiebot only supports one on a page.
+ * Add the cookie declaration to an element. Returns `false` if the element
+ * already has one.
  */
 export function addCookieDeclaration(
   element: HTMLElement,
   options: ICookiebotPluginOptions,
 ) {
-  // The element itself doesn't have to be on the page yet
-  if (element.querySelector(SELECTOR) ?? document.querySelector(SELECTOR)) {
-    return false;
-  }
+  if (element.querySelector(SELECTOR)) return false;
+
+  // Cookiebot only fills the first declaration on the page. That can be the one
+  // of the previous page, which is still there during a transition.
+  document.querySelector(SELECTOR)?.remove();
 
   element.appendChild(
     createScript(COOKIE_DECLARATION_URL(options.cookiebotId), {

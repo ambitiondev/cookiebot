@@ -24,12 +24,23 @@ test("adds the cookie declaration with the options", () => {
   expect(script?.dataset.culture).toBe("nl");
 });
 
-test("adds only one cookie declaration to the page", () => {
-  addCookieDeclaration(createElement(), options);
+test("adds only one cookie declaration to an element", () => {
+  const element = createElement();
 
-  const other = createElement();
-  expect(addCookieDeclaration(other, options)).toBe(false);
-  expect(other.innerHTML).toBe("");
+  expect(addCookieDeclaration(element, options)).toBe(true);
+  expect(addCookieDeclaration(element, options)).toBe(false);
+  expect(element.children).toHaveLength(1);
+});
+
+test("replaces the cookie declaration in another element", () => {
+  const previous = createElement();
+  const next = createElement();
+
+  addCookieDeclaration(previous, options);
+
+  expect(addCookieDeclaration(next, options)).toBe(true);
+  expect(previous.querySelector("script")).toBeNull();
+  expect(next.querySelector("script")).not.toBeNull();
 });
 
 test("adds only one cookie declaration to an element outside the page", () => {

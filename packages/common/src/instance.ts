@@ -1,4 +1,8 @@
-/** Let Cookiebot run the marked scripts on the page, if there is consent */
+/**
+ * Let Cookiebot run the marked scripts on the page, if there is consent. Without
+ * consent, Cookiebot would fire its `CookiebotOnTagsExecuted` event too early.
+ * It only does that once, so it wouldn't fire anymore after consent.
+ */
 export function runCookiebotScripts() {
   if (
     typeof window.Cookiebot?.runScripts === "function" &&
