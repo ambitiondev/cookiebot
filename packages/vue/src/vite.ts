@@ -1,9 +1,10 @@
 import {
   CONSENT_BANNER_URL,
+  getBannerAttributes,
   type ICookiebotPluginOptions,
 } from "@ambitiondev/cookiebot-common";
 
-import { getBannerAttributes, VITE_ATTRIBUTE } from "./attributes.js";
+import { BANNER_ID, VITE_ATTRIBUTE } from "./attributes.js";
 
 // Vite accepts this as a plugin. Its own types aren't used here, so projects
 // without Vite don't need to install it.
@@ -73,6 +74,7 @@ export function cookiebot(
           {
             tag: "script",
             attrs: {
+              id: BANNER_ID,
               ...getBannerAttributes(options),
               src: CONSENT_BANNER_URL,
               [VITE_ATTRIBUTE]: true,

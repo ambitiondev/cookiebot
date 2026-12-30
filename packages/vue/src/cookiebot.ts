@@ -2,8 +2,14 @@
 import {
   CONSENT_BANNER_URL,
   COOKIE_DECLARATION_URL,
+  clearCookiebot,
   createScriptWithOptions,
+  getBannerAttributes,
+  getOptionAttributes,
+  mergeOptions,
   removeScript,
+  renewCookiebot,
+  toScriptAttributes,
   type ICookiebotPluginOptions,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
@@ -17,13 +23,7 @@ import {
 } from "vue";
 
 // Local
-import {
-  BANNER_ID,
-  getBannerAttributes,
-  getOptionAttributes,
-  toScriptAttributes,
-  VITE_ATTRIBUTE,
-} from "./attributes.js";
+import { BANNER_ID, VITE_ATTRIBUTE } from "./attributes.js";
 import { runScriptsAfterNavigation } from "./router.js";
 import { getViteOptions } from "./vite-options.js";
 
@@ -35,11 +35,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
     {},
   );
   const viteOptions = getViteOptions();
-  const _options: Partial<ICookiebotPluginOptions> = {
-    ...viteOptions,
-    ...pluginOptions,
-    ...settings,
-  };
+  const _options = mergeOptions(viteOptions, pluginOptions, settings);
 
   // With the Vite plugin, app.use() isn't needed. So do its work here.
   const app = getCurrentInstance()?.appContext.app;
@@ -74,7 +70,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
     }
 
     const script = await createScriptWithOptions(
-      toScriptAttributes(getBannerAttributes(_options)),
+      toScriptAttributes({ id: BANNER_ID, ...getBannerAttributes(_options) }),
       CONSENT_BANNER_URL,
       // Runs before other scripts that are added later and keep their order
       false,
@@ -130,9 +126,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   }
 
   async function destroyConsentBanner() {
-    window.Cookiebot = undefined;
-    window.CookieConsent = undefined;
-    window.CookieConsentDialog = undefined;
+    clearCookiebot();
 
     await removeScript(document.head, BANNER_ID);
   }
@@ -166,11 +160,9 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   }
 
   function renew() {
-    if (typeof window.Cookiebot?.renew === "function") {
-      return window.Cookiebot.renew();
+    if (!renewCookiebot()) {
+      warn("Not able to renew consent. Cookiebot instance is not defined.");
     }
-
-    warn("Not able to renew consent. Cookiebot instance is not defined.");
   }
 
   return {

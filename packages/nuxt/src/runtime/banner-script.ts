@@ -1,10 +1,8 @@
 import { useNuxtApp, useScript } from "#imports";
+import type { ICookiebotOptions } from "@ambitiondev/cookiebot-common";
 
 import { getCookiebotId } from "./cookiebot-id";
-import {
-  buildConsentBannerScriptOptions,
-  type CookiebotConsentBannerDataOptions,
-} from "./script-helper";
+import { buildConsentBannerScriptOptions } from "./script-helper";
 
 // A removed script can't be loaded again. Every time the banner is destroyed
 // this number goes up, so the next banner is a new script.
@@ -15,7 +13,7 @@ const generations = new WeakMap<object, number>();
  * script, until it's destroyed.
  */
 export function useBannerScript(
-  options: CookiebotConsentBannerDataOptions,
+  options: Partial<ICookiebotOptions>,
   trigger: "manual" | "server",
 ): ReturnType<typeof useScript> {
   const generation = generations.get(useNuxtApp()) ?? 0;

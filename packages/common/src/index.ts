@@ -1,3 +1,6 @@
+export * from "./attributes.js";
+export * from "./instance.js";
+export * from "./options.js";
 export * from "./script.js";
 export * from "./types.js";
 
