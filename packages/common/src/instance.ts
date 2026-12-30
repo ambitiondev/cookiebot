@@ -23,17 +23,10 @@ export function renewCookiebot() {
   return true;
 }
 
-/** Show the banner again, so it's in the current language */
-function showBannerAgain() {
-  if (window.Cookiebot?.consented || window.Cookiebot?.declined) {
-    renewCookiebot();
-  } else {
-    window.Cookiebot?.show();
-  }
-}
+const showBanner = () => window.Cookiebot?.show();
 
 // Cookiebot is still busy when it sends the event, so wait until it's done
-const showBannerAgainLater = () => setTimeout(showBannerAgain);
+const showBannerLater = () => setTimeout(showBanner);
 
 /**
  * Change the language of the consent banner. Call this every time the language
@@ -53,17 +46,15 @@ export function setBannerCulture(culture: string) {
   script.dataset.culture = culture;
 
   if (window.CookieConsentDialog?.visible) {
-    showBannerAgain();
+    showBanner();
   } else if (
     window.Cookiebot?.hasResponse === false &&
     !document.getElementById("CybotCookiebotDialog")
   ) {
     // The first banner is still loading, in the previous language
-    window.addEventListener(
-      "CookiebotOnDialogDisplay",
-      showBannerAgainLater,
-      { once: true },
-    );
+    window.addEventListener("CookiebotOnDialogDisplay", showBannerLater, {
+      once: true,
+    });
   }
 }
 

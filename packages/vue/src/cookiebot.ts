@@ -55,26 +55,21 @@ export function useCookiebot(settings?: CookiebotSettings) {
   async function consentBanner() {
     const existingScript = document.getElementById(BANNER_ID);
 
-    if (existingScript) {
-      // The Vite plugin has already added the banner, so only its language can change
-      if (existingScript.hasAttribute(VITE_ATTRIBUTE)) {
-        return followCulture(existingScript, settings?.culture);
-      }
-
-      return warn("Consent banner already initialized. Skipping...");
+    if (!existingScript) {
+      // Cookiebot can only block scripts that run after it
+      document.head.prepend(
+        createScript(
+          CONSENT_BANNER_URL,
+          { id: BANNER_ID, ...getBannerAttributes(getOptions()) },
+          // Runs before other scripts that are added later and keep their order
+          false,
+        ),
+      );
+    } else if (!existingScript.hasAttribute(VITE_ATTRIBUTE)) {
+      warn("Consent banner already initialized. Skipping...");
     }
 
-    const script = createScript(
-      CONSENT_BANNER_URL,
-      { id: BANNER_ID, ...getBannerAttributes(getOptions()) },
-      // Runs before other scripts that are added later and keep their order
-      false,
-    );
-
-    // Cookiebot can only block scripts that run after it
-    document.head.prepend(script);
-
-    return followCulture(script, settings?.culture);
+    await followCulture(settings?.culture);
   }
 
   async function cookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
@@ -100,12 +95,9 @@ export function useCookiebot(settings?: CookiebotSettings) {
   async function destroyConsentBanner() {
     clearCookiebot();
 
-    const script = document.getElementById(BANNER_ID);
+    stopFollowingCulture();
 
-    if (!script) return;
-
-    stopFollowingCulture(script);
-    script.remove();
+    document.getElementById(BANNER_ID)?.remove();
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {

@@ -6,7 +6,7 @@ import {
   useNuxtApp,
   type MaybeRef,
 } from "#imports";
-import { warn } from "vue";
+import { isRef, warn } from "vue";
 
 // Cookiebot common imports
 import {
@@ -31,7 +31,11 @@ export function useCookiebot(settings?: CookiebotSettings) {
   );
 
   function getBannerScript() {
-    return useBannerScript(() => getOptions(nuxtApp, settings), "manual");
+    return useBannerScript(
+      () => getOptions(nuxtApp, settings),
+      "manual",
+      isRef(settings?.culture),
+    );
   }
 
   async function cookieDeclaration(wrapper: MaybeRef<HTMLElement | null>) {

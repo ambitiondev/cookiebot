@@ -8,5 +8,8 @@ const switchLocalePath = useSwitchLocalePath();
     <NuxtLink data-testid="en" :to="switchLocalePath('en')">English</NuxtLink>
     <NuxtLink data-testid="nl" :to="switchLocalePath('nl')">Nederlands</NuxtLink>
     <NuxtLink data-testid="other" :to="localePath('/other')">Other</NuxtLink>
+    <NuxtLink data-testid="manual-ref" :to="localePath('/manual-ref')"
+      >Ref</NuxtLink
+    >
   </nav>
 </template>

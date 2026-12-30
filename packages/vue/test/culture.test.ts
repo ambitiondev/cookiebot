@@ -68,6 +68,34 @@ describe("culture of the consent banner", () => {
     expect(show).toHaveBeenCalledTimes(2);
   });
 
+  test.each([
+    { banner: "its own banner", html: "" },
+    {
+      banner: "the banner of the Vite plugin",
+      html: '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-vite></script>',
+    },
+  ])("follows the ref of the last page with $banner", async ({ html }) => {
+    vi.spyOn(console, "warn").mockImplementation(() => false);
+    document.head.innerHTML = html;
+
+    const first = ref("en");
+    const second = ref("nl");
+    const page = setup({ culture: first });
+
+    await page.cookiebot.consentBanner();
+    page.wrapper.unmount();
+    await setup({ culture: second }).cookiebot.consentBanner();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+
+    first.value = "fr";
+    await nextTick();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+
+    second.value = "de";
+    await nextTick();
+    expect(getBanner()?.dataset.culture).toBe("de");
+  });
+
   test("follows a computed when consentBanner() is called in setup", async () => {
     const locale = ref("en-US");
     let cookiebot!: ReturnType<typeof useCookiebot>;

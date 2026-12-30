@@ -46,23 +46,14 @@ describe("i18n listed after Cookiebot", async () => {
     expect(errors).toEqual([]);
   });
 
-  test.each([
-    { state: "closed", consented: true, open: false, show: 0, renew: 0 },
-    { state: "unanswered", consented: false, open: true, show: 1, renew: 0 },
-    { state: "reopened", consented: true, open: true, show: 0, renew: 1 },
-  ])(
-    "only shows the banner again if it's open: $state",
-    async ({ consented, open, show, renew }) => {
-      const { page } = await openPage("/", { consented, open });
+  test("shows an open banner again in the new language", async () => {
+    const { page } = await openPage("/", { consented: false, open: true });
 
-      await switchLocale(page, "nl");
-      await page.waitForTimeout(500);
+    await switchLocale(page, "nl");
 
-      expect(await page.evaluate(() => window.__calls)).toMatchObject({
-        load: 1,
-        show,
-        renew,
-      });
-    },
-  );
+    expect(await page.evaluate(() => window.__calls)).toMatchObject({
+      load: 1,
+      show: 1,
+    });
+  });
 });

@@ -54,7 +54,6 @@ describe("renewCookiebot", () => {
 
 describe("setBannerCulture", () => {
   const show = vi.fn();
-  const renew = vi.fn();
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -80,38 +79,20 @@ describe("setBannerCulture", () => {
   });
 
   test.each([
-    { state: "closed", visible: false, instance: {}, shown: 0, renewed: 0 },
-    { state: "unanswered", visible: true, instance: {}, shown: 1, renewed: 0 },
-    {
-      state: "reopened after consent",
-      visible: true,
-      instance: { consented: true },
-      shown: 0,
-      renewed: 1,
-    },
-    {
-      state: "reopened after a refusal",
-      visible: true,
-      instance: { declined: true },
-      shown: 0,
-      renewed: 1,
-    },
-  ])(
-    "shows a banner that is $state $shown times and renews it $renewed times",
-    ({ visible, instance, shown, renewed }) => {
-      setCookiebot({ ...instance, show, renew });
-      window.CookieConsentDialog = { visible };
-      setBannerCulture("nl");
-      // The culture is already set, so this one does nothing
-      setBannerCulture("nl");
+    { state: "closed", visible: false, shown: 0 },
+    { state: "open", visible: true, shown: 1 },
+  ])("shows a banner that is $state $shown times", ({ visible, shown }) => {
+    setCookiebot({ show });
+    window.CookieConsentDialog = { visible };
+    setBannerCulture("nl");
+    // The culture is already set, so this one does nothing
+    setBannerCulture("nl");
 
-      expect(show).toHaveBeenCalledTimes(shown);
-      expect(renew).toHaveBeenCalledTimes(renewed);
-    },
-  );
+    expect(show).toHaveBeenCalledTimes(shown);
+  });
 
   test("shows the first banner again when it was still loading", () => {
-    setCookiebot({ hasResponse: false, show, renew });
+    setCookiebot({ hasResponse: false, show });
     window.CookieConsentDialog = { visible: false };
     setBannerCulture("nl");
     setBannerCulture("de");
@@ -127,7 +108,7 @@ describe("setBannerCulture", () => {
 
   test("doesn't wait for a banner that was closed without an answer", () => {
     document.body.innerHTML = '<div id="CybotCookiebotDialog"></div>';
-    setCookiebot({ hasResponse: false, show, renew });
+    setCookiebot({ hasResponse: false, show });
     window.CookieConsentDialog = { visible: false };
     setBannerCulture("nl");
 
@@ -139,7 +120,7 @@ describe("setBannerCulture", () => {
 
   test("does nothing without a banner", () => {
     document.head.replaceChildren();
-    setCookiebot({ show, renew });
+    setCookiebot({ show });
     window.CookieConsentDialog = { visible: true };
     setBannerCulture("nl");
 

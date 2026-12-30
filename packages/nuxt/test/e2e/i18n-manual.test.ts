@@ -64,18 +64,28 @@ describe("i18n with a banner from the composable", async () => {
     });
   });
 
-  test("follows a ref from the composable instead of the locale", async () => {
-    const { page } = await openPage("/manual-ref");
+  test("follows the ref of the last page instead of the locale", async () => {
+    const { page } = await openPage("/manual");
     const script = page.locator(BANNER_SCRIPT);
+    const change = async () => {
+      await page.getByTestId("change").click();
+      await page.waitForTimeout(500);
+    };
 
+    await page.getByTestId("manual-ref").click();
+    await page.getByTestId("change").waitFor();
+    await page.waitForTimeout(500);
     expect(await script.getAttribute("data-culture")).toBe("de");
 
-    await page.getByTestId("change").click();
-    await page.waitForTimeout(500);
+    await change();
     expect(await script.getAttribute("data-culture")).toBe("fr");
 
+    // Has the same page for the other locale, which starts with its own ref
     await switchLocale(page, "nl");
-    expect(await script.getAttribute("data-culture")).not.toBe("nl");
-    expect(await script.count()).toBe(1);
+    expect(await script.getAttribute("data-culture")).toBe("de");
+
+    await change();
+    expect(await script.getAttribute("data-culture")).toBe("fr");
+    await expectSingleBanner(page);
   });
 });
