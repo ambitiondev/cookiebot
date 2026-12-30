@@ -42,6 +42,3 @@ export function getBannerAttributes(
     }),
   };
 }
-
-export const toScriptAttributes = (attributes: Attributes) =>
-  Object.entries(attributes).map(([name, value]) => ({ name, value }));

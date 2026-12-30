@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import {
-  getBannerAttributes,
-  getOptionAttributes,
-  toScriptAttributes,
-} from "../src";
+import { getBannerAttributes, getOptionAttributes } from "../src";
 
 describe("getOptionAttributes", () => {
   test("returns an attribute for every option", () => {
@@ -62,11 +58,4 @@ describe("getBannerAttributes", () => {
   test("has an empty ID when it isn't set", () => {
     expect(getBannerAttributes({})["data-cbid"]).toBe("");
   });
-});
-
-test("toScriptAttributes returns a list of names and values", () => {
-  expect(toScriptAttributes({ id: "a", "data-type": "b" })).toEqual([
-    { name: "id", value: "a" },
-    { name: "data-type", value: "b" },
-  ]);
 });

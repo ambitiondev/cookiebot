@@ -1,33 +1,22 @@
 // Vendor
 import {
+  addCookieDeclaration,
   CONSENT_BANNER_URL,
-  COOKIE_DECLARATION_URL,
   clearCookiebot,
-  createScriptWithOptions,
+  createScript,
   getBannerAttributes,
-  getOptionAttributes,
   mergeOptions,
-  removeScript,
+  removeCookieDeclaration,
   renewCookiebot,
-  toScriptAttributes,
   type ICookiebotPluginOptions,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
-import {
-  getCurrentInstance,
-  inject,
-  ref,
-  unref,
-  warn,
-  type MaybeRef,
-} from "vue";
+import { getCurrentInstance, inject, unref, warn, type MaybeRef } from "vue";
 
 // Local
 import { BANNER_ID, VITE_ATTRIBUTE } from "./attributes.js";
 import { runScriptsAfterNavigation } from "./router.js";
 import { getViteOptions } from "./vite-options.js";
-
-const CD_NAME = "AppCookiebotCookieDeclaration";
 
 export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   const pluginOptions = inject<Partial<ICookiebotPluginOptions>>(
@@ -47,88 +36,50 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
     );
   }
 
-  // Refs
-  const processingCB = ref<boolean>(false);
-  const processingCD = ref<boolean>(false);
-
   async function consentBanner() {
-    if (processingCB.value) {
-      return warn("Processing request. Aborting...");
-    }
-
-    processingCB.value = true;
-
     const existingScript = document.getElementById(BANNER_ID);
 
     if (existingScript) {
-      processingCB.value = false;
-
       // The Vite plugin has already added the banner, so there's nothing to do
       if (existingScript.hasAttribute(VITE_ATTRIBUTE)) return;
 
       return warn("Consent banner already initialized. Skipping...");
     }
 
-    const script = await createScriptWithOptions(
-      toScriptAttributes({ id: BANNER_ID, ...getBannerAttributes(_options) }),
-      CONSENT_BANNER_URL,
-      // Runs before other scripts that are added later and keep their order
-      false,
-    );
-
     // Cookiebot can only block scripts that run after it
-    document.head.prepend(script);
-
-    processingCB.value = false;
+    document.head.prepend(
+      createScript(
+        CONSENT_BANNER_URL,
+        { id: BANNER_ID, ...getBannerAttributes(_options) },
+        // Runs before other scripts that are added later and keep their order
+        false,
+      ),
+    );
   }
 
   async function cookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
     const _ref = unref(ref);
-
-    if (processingCD.value) {
-      return warn("Processing request. Aborting...");
-    }
-
-    processingCD.value = true;
+    const { cookiebotId } = _options;
 
     if (!_ref) {
-      processingCD.value = false;
       return warn(
         "No HTML element or element ref is given to inject cookie declaration script. Skipping...",
       );
     }
 
-    if (!_options.cookiebotId) {
-      processingCD.value = false;
+    if (!cookiebotId) {
       return warn("No Cookiebot ID found. Please set a valid ID");
     }
 
-    if (
-      document.getElementById(CD_NAME) !== null ||
-      document.querySelector(`[data-cp-id=${CD_NAME}]`) !== null
-    ) {
-      processingCD.value = false;
-      return warn("Consent page already initialized. Skipping...");
+    if (!addCookieDeclaration(_ref, { ..._options, cookiebotId })) {
+      warn("Consent page already initialized. Skipping...");
     }
-
-    const script = await createScriptWithOptions(
-      toScriptAttributes({
-        "data-cp-id": CD_NAME,
-        ...getOptionAttributes(_options),
-      }),
-      COOKIE_DECLARATION_URL(_options.cookiebotId),
-      true,
-    );
-
-    await _ref.appendChild(script);
-
-    processingCD.value = false;
   }
 
   async function destroyConsentBanner() {
     clearCookiebot();
 
-    await removeScript(document.head, BANNER_ID);
+    document.getElementById(BANNER_ID)?.remove();
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
@@ -138,20 +89,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
       return warn("No HTML element or element ref is given. Aborting...");
     }
 
-    const scriptEl = document.getElementById(CD_NAME);
-    const createdScriptEl = document.querySelector<HTMLScriptElement>(
-      `[data-cp-id=${CD_NAME}]`,
-    );
-
-    if (scriptEl) {
-      await removeScript(_ref, CD_NAME);
-    }
-
-    if (createdScriptEl) {
-      await removeScript(_ref, createdScriptEl);
-    }
-
-    _ref.innerHTML = "";
+    removeCookieDeclaration(_ref);
   }
 
   async function resetConsentBanner() {

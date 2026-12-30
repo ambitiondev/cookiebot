@@ -1,4 +1,5 @@
 import { useRuntimeConfig } from "#imports";
+import { ignoreAppScripts } from "@ambitiondev/cookiebot-common";
 
 interface HTMLContext {
   head?: string[];
@@ -12,25 +13,15 @@ interface NitroApp {
   };
 }
 
-/**
- * Mark the scripts that start the Nuxt app, so Cookiebot leaves them alone.
- * With automatic blocking it holds them back otherwise, which breaks the app.
- */
-export function ignoreNuxtScripts(html: string, buildAssetsDir: string) {
-  return html.replace(
-    /<script\b([^>]*)>(\s*window\.__NUXT__)?/g,
-    (tag, attributes: string, state: string | undefined) => {
-      const isNuxtScript =
-        state !== undefined ||
-        attributes.includes('type="importmap"') ||
-        attributes.match(/\ssrc="([^"]*)"/)?.[1]?.includes(buildAssetsDir);
-
-      return isNuxtScript && !attributes.includes("data-cookieconsent")
-        ? tag.replace("<script", '<script data-cookieconsent="ignore"')
-        : tag;
-    },
+/** Mark the scripts that start the Nuxt app, so Cookiebot leaves them alone */
+export const ignoreNuxtScripts = (html: string, buildAssetsDir: string) =>
+  ignoreAppScripts(
+    html,
+    (attributes, rest) =>
+      /^\s*window\.__NUXT__/.test(rest) ||
+      attributes.includes('type="importmap"') ||
+      !!attributes.match(/\ssrc="([^"]*)"/)?.[1]?.includes(buildAssetsDir),
   );
-}
 
 export default (nitroApp: NitroApp) => {
   const { buildAssetsDir } = useRuntimeConfig().app;

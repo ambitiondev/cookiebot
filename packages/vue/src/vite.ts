@@ -1,6 +1,7 @@
 import {
   CONSENT_BANNER_URL,
   getBannerAttributes,
+  ignoreAppScripts,
   type ICookiebotPluginOptions,
 } from "@ambitiondev/cookiebot-common";
 
@@ -63,12 +64,8 @@ export function cookiebot(
       // After all other plugins, so none of them can put a script before it
       order: "post",
       handler: (html, { bundle }) => ({
-        // Automatic blocking holds back the app itself otherwise
-        html: html.replace(/<script\b([^>]*)>/g, (tag, attributes: string) =>
-          isAppScript(attributes, bundle) &&
-          !attributes.includes("data-cookieconsent")
-            ? tag.replace("<script", '<script data-cookieconsent="ignore"')
-            : tag,
+        html: ignoreAppScripts(html, (attributes) =>
+          isAppScript(attributes, bundle),
         ),
         tags: [
           {

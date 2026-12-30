@@ -43,6 +43,17 @@ describe("composable", async () => {
     await content.waitFor();
   });
 
+  test("adds the cookie declaration once", async () => {
+    const { page } = await openPage("/composable");
+
+    await page.getByTestId("show-declaration").click();
+    await page.getByTestId("declaration-content").waitFor();
+    await page.getByTestId("show-declaration").click();
+    await page.waitForTimeout(500);
+
+    expect(await page.locator(DECLARATION_SCRIPT).count()).toBe(1);
+  });
+
   test("rejects a cookie declaration without an element and recovers", async () => {
     const { page } = await openPage("/composable");
 

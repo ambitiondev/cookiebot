@@ -2,7 +2,6 @@
 import {
   computed,
   createError,
-  ref,
   unref,
   useNuxtApp,
   type MaybeRef,
@@ -11,14 +10,11 @@ import { warn } from "vue";
 
 // Cookiebot common imports
 import {
-  COOKIE_DECLARATION_URL,
+  addCookieDeclaration,
   clearCookiebot,
-  createScriptWithOptions,
-  getOptionAttributes,
-  removeScript,
+  removeCookieDeclaration,
   renewCookiebot,
   runCookiebotScripts,
-  toScriptAttributes,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
 
@@ -31,8 +27,6 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   const nuxtApp = useNuxtApp();
   const cookiebotId = getCookiebotId();
 
-  const isCookieDeclarationProcessing = ref<boolean>(false);
-
   const culture = computed<string | undefined>(
     () => getOptions(nuxtApp, settings).culture,
   );
@@ -44,30 +38,18 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   async function cookieDeclaration(wrapper: MaybeRef<HTMLElement | null>) {
     const _element = unref(wrapper);
 
-    if (isCookieDeclarationProcessing.value) {
-      return warn("Cookie declaration is already in progress.");
-    }
-
-    isCookieDeclarationProcessing.value = true;
-
     if (!_element || !cookiebotId) {
-      isCookieDeclarationProcessing.value = false;
-
       throw createError({
         statusCode: 400,
         message: `Cookie declaration requires the following missing properties: ${!_element ? "wrapper element" : ""}${!_element && !cookiebotId ? ", " : ""}${!cookiebotId ? "cookiebotId" : ""}`,
       });
     }
 
-    const script = await createScriptWithOptions(
-      toScriptAttributes(getOptionAttributes(getOptions(nuxtApp, settings))),
-      COOKIE_DECLARATION_URL(cookiebotId),
-      true,
-    );
+    const options = { ...getOptions(nuxtApp, settings), cookiebotId };
 
-    await _element.appendChild(script);
-
-    isCookieDeclarationProcessing.value = false;
+    if (!addCookieDeclaration(_element, options)) {
+      warn("Cookie declaration already initialized. Skipping...");
+    }
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
@@ -77,13 +59,7 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
       return warn("No HTML element or element ref is given. Aborting...");
     }
 
-    const scriptEl = document.getElementById("CookieDeclaration");
-
-    if (scriptEl) {
-      await removeScript(_element, "CookieDeclaration");
-    }
-
-    _element.innerHTML = "";
+    removeCookieDeclaration(_element);
   }
 
   async function consentBanner() {
