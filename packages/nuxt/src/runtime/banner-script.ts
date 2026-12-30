@@ -1,29 +1,87 @@
-import { useNuxtApp, useScript } from "#imports";
-import type { ICookiebotOptions } from "@ambitiondev/cookiebot-common";
+import { injectHead, useNuxtApp, useScript } from "#imports";
+import {
+  CONSENT_BANNER_URL,
+  setBannerCulture,
+  type ICookiebotOptions,
+} from "@ambitiondev/cookiebot-common";
+import { effectScope, onScopeDispose, watch, type EffectScope } from "vue";
 
 import { getCookiebotId } from "./cookiebot-id";
 import { buildConsentBannerScriptOptions } from "./script-helper";
 
-// A removed script can't be loaded again. Every time the banner is destroyed
-// this number goes up, so the next banner is a new script.
-const generations = new WeakMap<object, number>();
+interface Banner {
+  /**
+   * A removed script can't be loaded again. Every time the banner is destroyed
+   * this number goes up, so the next banner is a new script.
+   */
+  generation: number;
+  /** Follows the culture. Not tied to a component, because the banner isn't. */
+  scope?: EffectScope;
+}
+
+const banners = new WeakMap<object, Banner>();
+
+function getBanner() {
+  const nuxtApp = useNuxtApp();
+  const banner = banners.get(nuxtApp) ?? { generation: 0 };
+
+  banners.set(nuxtApp, banner);
+
+  return banner;
+}
 
 /**
  * Get the consent banner script. The plugin and all composables share the same
- * script, until it's destroyed.
+ * script, until it's destroyed. The options of the first one are used, except for
+ * a culture that has to be followed: there, the last one is used.
  */
 export function useBannerScript(
-  options: Partial<ICookiebotOptions>,
+  getOptions: () => Partial<ICookiebotOptions>,
   trigger: "manual" | "server",
+  hasCultureRef = false,
 ): ReturnType<typeof useScript> {
-  const generation = generations.get(useNuxtApp()) ?? 0;
+  const banner = getBanner();
+  // Cookiebot adds an ID to its own script tag. Without a key, the tag from
+  // the server is no longer recognized after that and gets added twice.
+  const key = `cookiebot-${banner.generation}`;
+
+  if (import.meta.client && (hasCultureRef || !banner.scope)) {
+    const head = injectHead();
+
+    banner.scope?.stop();
+    banner.scope = effectScope(true);
+    banner.scope.run(() => {
+      // Without this, Nuxt puts the first culture back on the next page
+      const entry = head.push({});
+
+      onScopeDispose(entry.dispose);
+      watch(
+        () => getOptions().culture,
+        (culture) => {
+          if (!culture) return;
+
+          entry.patch({
+            script: [
+              {
+                key,
+                src: CONSENT_BANNER_URL,
+                "data-culture": culture,
+                tagDuplicateStrategy: "merge",
+              },
+            ],
+          });
+          setBannerCulture(culture);
+        },
+        // The banner can already have another culture
+        { immediate: hasCultureRef },
+      );
+    });
+  }
 
   return useScript(
     {
-      ...buildConsentBannerScriptOptions(getCookiebotId(), options),
-      // Cookiebot adds an ID to its own script tag. Without a key, the tag from
-      // the server is no longer recognized after that and gets added twice.
-      key: `cookiebot-${generation}`,
+      ...buildConsentBannerScriptOptions(getCookiebotId(), getOptions()),
+      key,
       // Cookiebot can only block scripts that run after it. So it has to be the
       // first tag, and the browser has to wait for it.
       tagPriority: -1000,
@@ -35,7 +93,9 @@ export function useBannerScript(
 }
 
 export function startNewBannerScript() {
-  const nuxtApp = useNuxtApp();
+  const banner = getBanner();
 
-  generations.set(nuxtApp, (generations.get(nuxtApp) ?? 0) + 1);
+  banner.scope?.stop();
+  banner.scope = undefined;
+  banner.generation++;
 }

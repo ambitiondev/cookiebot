@@ -8,7 +8,12 @@ export const DECLARATION_SCRIPT = `script[src="https://consent.cookiebot.com/${T
 
 declare global {
   interface Window {
-    __calls: { load: number; renew: number; runScripts: number };
+    __calls: {
+      load: number;
+      renew: number;
+      runScripts: number;
+      show: number;
+    };
   }
 }
 
@@ -16,15 +21,17 @@ declare global {
  * Stand-in for uc.js. Counts how often it is loaded and which methods are called.
  * Like the real script, it sets an ID on its own script tag.
  */
-const fakeBanner = (consented: boolean) => `
+const fakeBanner = (consented: boolean, open: boolean) => `
   document.currentScript.id = "Cookiebot";
-  window.__calls ??= { load: 0, renew: 0, runScripts: 0 };
+  window.__calls ??= { load: 0, renew: 0, runScripts: 0, show: 0 };
   window.__calls.load++;
   window.Cookiebot = {
     consented: ${consented},
     renew: () => window.__calls.renew++,
     runScripts: () => window.__calls.runScripts++,
+    show: () => window.__calls.show++,
   };
+  window.CookieConsentDialog = { visible: ${open} };
 `;
 
 /**
@@ -41,7 +48,10 @@ const fakeDeclaration = `
  * Open a page with all requests to Cookiebot replaced by the scripts above,
  * so the tests don't depend on the network or a real Cookiebot ID.
  */
-export async function openPage(path: string, { consented = true } = {}) {
+export async function openPage(
+  path: string,
+  { consented = true, open = false } = {},
+) {
   const page = await createPage();
   const logs: string[] = [];
   const errors: string[] = [];
@@ -56,7 +66,7 @@ export async function openPage(path: string, { consented = true } = {}) {
       contentType: "text/javascript",
       body: route.request().url().endsWith("/cd.js")
         ? fakeDeclaration
-        : fakeBanner(consented),
+        : fakeBanner(consented, open),
     }),
   );
   await page.goto(url(path), { waitUntil: "hydration" });
@@ -74,4 +84,17 @@ export async function expectSingleBanner(page: Page) {
 
   expect(await page.locator(BANNER_SCRIPT).count()).toBe(1);
   expect(await page.evaluate(() => window.__calls.load)).toBe(1);
+}
+
+/**
+ * Switch the locale of the i18n fixture. Waits a moment, because Nuxt updates
+ * the script tags after the page has changed.
+ */
+export async function switchLocale(page: Page, locale: string) {
+  await page.getByTestId(locale).click();
+  await page.waitForFunction(
+    (isDutch) => /^\/nl(\/|$)/.test(location.pathname) === isDutch,
+    locale === "nl",
+  );
+  await page.waitForTimeout(500);
 }

@@ -3,8 +3,9 @@ import { onMounted } from "vue";
 import { RouterLink, RouterView } from "vue-router";
 import { useCookiebot } from "../../src/cookiebot";
 import HelloWorld from "./components/HelloWorld.vue";
+import { locale } from "./locale";
 
-const { consentBanner } = useCookiebot();
+const { consentBanner, renew } = useCookiebot({ culture: locale });
 
 onMounted(() => {
   consentBanner();
@@ -28,6 +29,13 @@ onMounted(() => {
         <RouterLink to="/">Home</RouterLink>
         <RouterLink to="/about">About</RouterLink>
       </nav>
+
+      <p>
+        Locale: {{ locale }}
+        <button @click="locale = 'en'">English</button>
+        <button @click="locale = 'nl'">Nederlands</button>
+        <button @click="renew">Open banner</button>
+      </p>
     </div>
   </header>
 

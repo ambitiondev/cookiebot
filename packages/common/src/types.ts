@@ -2,7 +2,7 @@ declare global {
   interface Window {
     Cookiebot?: ICookiebotInstance;
     CookieConsent?: unknown;
-    CookieConsentDialog?: unknown;
+    CookieConsentDialog?: { visible?: boolean };
   }
 }
 

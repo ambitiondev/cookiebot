@@ -6,7 +6,7 @@ import {
   useNuxtApp,
   type MaybeRef,
 } from "#imports";
-import { warn } from "vue";
+import { isRef, warn } from "vue";
 
 // Cookiebot common imports
 import {
@@ -15,15 +15,14 @@ import {
   removeCookieDeclaration,
   renewCookiebot,
   runCookiebotScripts,
-  type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
 
 // utils
 import { startNewBannerScript, useBannerScript } from "./banner-script";
 import { getCookiebotId } from "./cookiebot-id";
-import { getOptions } from "./options";
+import { getOptions, type CookiebotSettings } from "./options";
 
-export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
+export function useCookiebot(settings?: CookiebotSettings) {
   const nuxtApp = useNuxtApp();
   const cookiebotId = getCookiebotId();
 
@@ -32,7 +31,11 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   );
 
   function getBannerScript() {
-    return useBannerScript(getOptions(nuxtApp, settings), "manual");
+    return useBannerScript(
+      () => getOptions(nuxtApp, settings),
+      "manual",
+      isRef(settings?.culture),
+    );
   }
 
   async function cookieDeclaration(wrapper: MaybeRef<HTMLElement | null>) {
