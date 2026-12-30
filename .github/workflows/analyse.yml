@@ -126,7 +126,7 @@ jobs:
       - name: Build
         uses: ./.github/actions/build
 
-  # Installs the packed Nuxt package in a new app, like a user would
+  # Installs the packed packages in new apps, like a user would
   verify-package:
     name: Verify package
     runs-on: ubuntu-latest

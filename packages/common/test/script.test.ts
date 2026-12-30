@@ -34,6 +34,8 @@ describe("createScriptWithOptions", () => {
     expect(scriptTag.src).toBe("https://example.com/script.js");
     expect(scriptTag.async).toBe(true);
     expect(scriptTag.type).toBe("text/javascript");
+    expect(scriptTag.id).toBe("id_here");
+    expect(scriptTag.getAttribute("data-cbid")).toBe("cb_id");
   });
 
   test("should remove script element from the context and reset HTML", async () => {

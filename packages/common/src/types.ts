@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-interface ICookiebotInstance {
+export interface ICookiebotInstance {
   consent: ICookiebotConsentProps;
   consented: boolean;
   declined: boolean;
@@ -26,13 +26,13 @@ interface ICookiebotInstance {
   ) => void;
 }
 
-interface ICookiebotRegulations {
+export interface ICookiebotRegulations {
   ccpaApplies: boolean;
   gdprApplies: boolean;
   lgpdApplies: boolean;
 }
 
-interface ICookiebotConsentProps {
+export interface ICookiebotConsentProps {
   marketing: boolean;
   method: "explicit" | "implied" | null;
   necessary: boolean;
@@ -85,5 +85,3 @@ export interface ICookiebotPluginOptions extends Partial<ICookiebotOptions> {
    */
   cookiebotId: string;
 }
-
-export {};

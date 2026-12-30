@@ -1,13 +1,10 @@
 {
   "name": "@ambitiondev/cookiebot-common",
   "version": "4.0.2",
-  "description": "Common types and utilities for Cookiebot in Vue applications",
+  "description": "Framework-independent types and utilities for the Cookiebot packages",
   "keywords": [
-    "web",
-    "application",
     "cookiebot",
-    "vue",
-    "vue 3",
+    "consent",
     "ambitiondev"
   ],
   "homepage": "https://vue-nuxt-cookiebot.netlify.app",
@@ -23,8 +20,16 @@
   },
   "license": "MIT",
   "type": "module",
-  "main": "./dist/index.esm.js",
+  "sideEffects": false,
+  "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],
@@ -36,10 +41,6 @@
     "lint": "eslint src/*.ts",
     "typecheck": "tsc --noEmit",
     "--- 🤓 Developer Tools ---": "",
-    "build": "npm run clean && npm run compile && npm run copy:types && npm run bundle",
-    "bundle": "rollup --config rollup.config.mjs",
-    "compile": "tsc -p tsconfig.build.json",
-    "copy:types": "mkdir -p dist && cp dist-transpiled/*.d.ts dist-transpiled/*.d.ts.map dist/",
-    "clean": "rm -rf dist dist-transpiled"
+    "build": "tsc -p tsconfig.build.json"
   }
 }
