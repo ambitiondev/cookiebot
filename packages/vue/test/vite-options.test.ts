@@ -66,6 +66,22 @@ describe("options from the Vite plugin", () => {
     window.Cookiebot = undefined;
   });
 
+  // The other tests leave a watcher behind, so this has to be the first one
+  test("runs new scripts without app.use()", async () => {
+    const runScripts = vi.fn();
+
+    window.Cookiebot = {
+      consented: true,
+      runScripts,
+    } as unknown as typeof window.Cookiebot;
+    await mountApp();
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<script type="text/plain" data-cookieconsent="marketing"></script>',
+    );
+    await vi.waitFor(() => expect(runScripts).toHaveBeenCalled());
+  });
+
   test("shows the cookie declaration without app.use()", async () => {
     const { cookieDeclaration, wrapper } = await mountApp();
 
@@ -129,41 +145,6 @@ describe("options from the Vite plugin", () => {
     await cookieDeclaration(wrapper);
 
     expect(wrapper.value?.querySelector("script")?.dataset.culture).toBe("nl");
-  });
-
-  test("runs scripts after navigation once, also with several components", async () => {
-    const { useCookiebot } = await loadPackage();
-    const runScripts = vi.fn();
-    const afterNavigation = vi.fn();
-    const Child = defineComponent({
-      setup() {
-        useCookiebot();
-        return () => h("i");
-      },
-    });
-
-    window.Cookiebot = {
-      consented: true,
-      runScripts,
-    } as unknown as typeof window.Cookiebot;
-    mount(
-      defineComponent({ render: () => [h(Child), h(Child)] }),
-      {
-        global: {
-          config: {
-            globalProperties: {
-              $router: { afterEach: afterNavigation } as never,
-            },
-          },
-        },
-      },
-    );
-
-    await vi.waitFor(() => expect(afterNavigation).toHaveBeenCalled());
-    expect(afterNavigation).toHaveBeenCalledTimes(1);
-
-    afterNavigation.mock.calls[0]?.[0]();
-    await vi.waitFor(() => expect(runScripts).toHaveBeenCalledTimes(1));
   });
 
   test("still accepts options from app.use()", async () => {

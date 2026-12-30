@@ -1,0 +1,36 @@
+import type { ICookiebotScriptOptions } from "./types.js";
+
+export const BANNER_ID = "AppCookiebotConsentBanner";
+
+/** Marks a banner that was already in the HTML, before the app started */
+export const HTML_BANNER_ATTRIBUTE = "data-cookiebot-html";
+
+let options: ICookiebotScriptOptions | undefined;
+
+/**
+ * Get the options from the banner that was already in the HTML, so they only
+ * have to be set in one place. They are kept, because the tag is gone after the
+ * banner is destroyed.
+ */
+export function getHtmlBannerOptions() {
+  if (options || typeof document === "undefined") return options;
+
+  const script = document.getElementById(BANNER_ID);
+
+  if (!script?.hasAttribute(HTML_BANNER_ATTRIBUTE)) return undefined;
+
+  const { cbid, type, level, culture, blockingmode, consentmode } =
+    script.dataset;
+
+  options = {
+    cookiebotId: cbid,
+    type,
+    level,
+    culture,
+    blockingMode: blockingmode,
+    consentmode: consentmode === "true" ? true : consentmode,
+    nonce: script.nonce || undefined,
+  } as ICookiebotScriptOptions;
+
+  return options;
+}

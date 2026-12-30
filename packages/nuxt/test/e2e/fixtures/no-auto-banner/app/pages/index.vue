@@ -9,5 +9,10 @@
     <NuxtLink data-testid="banner-culture" to="/banner-culture"
       >Banner with culture</NuxtLink
     >
+    <iframe
+      title="Video"
+      data-cookieconsent="marketing"
+      data-src="about:blank"
+    />
   </div>
 </template>

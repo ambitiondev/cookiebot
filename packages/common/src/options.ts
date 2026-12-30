@@ -1,12 +1,12 @@
-import type { ICookiebotPluginOptions } from "./types.js";
-
-type Options = Partial<ICookiebotPluginOptions>;
+import type { ICookiebotScriptOptions } from "./types.js";
 
 /**
  * Merge options, where later ones take precedence. Empty options are skipped,
  * so they don't remove an option that has been set before.
  */
-export function mergeOptions(...sources: (Options | undefined)[]): Options {
+export function mergeOptions(
+  ...sources: (ICookiebotScriptOptions | undefined)[]
+): ICookiebotScriptOptions {
   return Object.fromEntries(
     sources
       .flatMap((source) => Object.entries(source ?? {}))

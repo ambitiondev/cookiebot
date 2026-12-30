@@ -1,126 +1,66 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createApp, h, ref } from "vue";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { createApp, h, nextTick, ref, type App } from "vue";
 
-import { cookieBot } from "../src";
+import { cookieBot, useCookiebot } from "../src";
 
-type Hook = () => Promise<void>;
+const events: string[] = [];
+const isOpen = ref(false);
+let app: App;
 
-function installPlugin() {
-  const afterEachNavigation = vi.fn<(hook: Hook) => void>();
-  const provide = vi.fn();
-  const app = {
-    provide,
-    config: {
-      globalProperties: { $router: { afterEach: afterEachNavigation } },
+const Widget = {
+  setup() {
+    // Unhead adds the scripts of useHead() in a timeout like this
+    setTimeout(() => events.push("script added"));
+    return () =>
+      h("script", { type: "text/plain", "data-cookieconsent": "marketing" });
+  },
+};
+
+beforeEach(() => {
+  events.length = 0;
+  isOpen.value = false;
+  window.Cookiebot = {
+    consented: true,
+    runScripts: () => events.push("runScripts"),
+  } as unknown as typeof window.Cookiebot;
+
+  app = createApp({
+    setup() {
+      useCookiebot();
+      return () => h("div", isOpen.value ? [h(Widget)] : []);
     },
-  };
+  });
+  app.use(cookieBot, { cookiebotId: "test-id" });
+  app.mount(document.body.appendChild(document.createElement("div")));
+});
 
-  cookieBot.install(app as never, { cookiebotId: "test-id" });
-  vi.runAllTimers();
+afterEach(() => {
+  app.unmount();
+  window.Cookiebot = undefined;
+});
 
-  return {
-    provide,
-    afterEachNavigation,
-    navigate: async () => {
-      await afterEachNavigation.mock.calls[0]?.[0]();
-      vi.runAllTimers();
-    },
-  };
+async function openWidget() {
+  isOpen.value = true;
+  await nextTick();
+  await vi.waitFor(() => expect(events).toContain("script added"));
+  await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
-describe("cookieBot plugin", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
+test("runs scripts that appear, also without a router", async () => {
+  await openWidget();
+  expect(events).toEqual(["script added", "runScripts"]);
+});
 
-  afterEach(() => {
-    vi.useRealTimers();
-    window.Cookiebot = undefined;
-  });
+test("doesn't run them without consent", async () => {
+  window.Cookiebot = { ...window.Cookiebot, consented: false } as never;
+  await openWidget();
+  expect(events).toEqual(["script added"]);
+});
 
-  test("runs Cookiebot scripts after router navigation", async () => {
-    const runScripts = vi.fn();
-    window.Cookiebot = {
-      consented: true,
-      runScripts,
-    } as unknown as typeof window.Cookiebot;
-
-    const { afterEachNavigation, navigate, provide } = installPlugin();
-
-    expect(provide).toHaveBeenCalledWith("cookieBotOptions", {
-      cookiebotId: "test-id",
-    });
-    expect(afterEachNavigation).toHaveBeenCalledTimes(1);
-
-    await navigate();
-    expect(runScripts).toHaveBeenCalledTimes(1);
-  });
-
-  test("doesn't run scripts after navigation without consent", async () => {
-    const runScripts = vi.fn();
-    window.Cookiebot = {
-      consented: false,
-      runScripts,
-    } as unknown as typeof window.Cookiebot;
-
-    await installPlugin().navigate();
-    expect(runScripts).not.toHaveBeenCalled();
-  });
-
-  test("does nothing when Cookiebot runScripts is unavailable", async () => {
-    window.Cookiebot = {} as typeof window.Cookiebot;
-
-    await expect(installPlugin().navigate()).resolves.toBeUndefined();
-  });
-
-  test("does nothing when Cookiebot is missing on window", async () => {
-    // Ensure the "Cookiebot" property is not present at all.
-    delete (window as Partial<Window>).Cookiebot;
-
-    await expect(installPlugin().navigate()).resolves.toBeUndefined();
-  });
-
-  test("does nothing without a router", () => {
-    const app = createApp({ render: () => h("div") });
-
-    cookieBot.install(app, { cookiebotId: "test-id" });
-    expect(() => vi.runAllTimers()).not.toThrow();
-  });
-
-  test("waits for scripts that the new page adds in a timeout", async () => {
-    // Unhead adds the scripts of useHead() like this
-    const events: string[] = [];
-    const page = ref("home");
-    const About = {
-      setup() {
-        setTimeout(() => events.push("script added"));
-        return () => h("p", "About");
-      },
-    };
-    const app = createApp({
-      render: () => (page.value === "home" ? h("p", "Home") : h(About)),
-    });
-    let hook: Hook | undefined;
-
-    window.Cookiebot = {
-      consented: true,
-      runScripts: () => events.push("runScripts"),
-    } as unknown as typeof window.Cookiebot;
-    app.config.globalProperties.$router = {
-      afterEach: (callback: Hook) => (hook = callback),
-    } as never;
-    app.use(cookieBot, { cookiebotId: "test-id" });
-    app.mount(document.createElement("div"));
-    vi.runAllTimers();
-
-    // Vue Router changes the page right before it calls the hook
-    page.value = "about";
-    await hook?.();
-    vi.runAllTimers();
-
-    expect(events).toEqual(["script added", "runScripts"]);
-    app.unmount();
-  });
+test("does nothing when Cookiebot isn't there", async () => {
+  window.Cookiebot = undefined;
+  await openWidget();
+  expect(events).toEqual(["script added"]);
 });

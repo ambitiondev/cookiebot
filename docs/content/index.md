@@ -2,7 +2,7 @@
 navigation: false
 seo:
   title: Welcome to the Cookiebot plugin documentation
-  description: Easily integrate Cookiebot into your Vue / Nuxt application. Manage cookies and consent efficiently while staying compliant with privacy regulations.
+  description: Easily integrate Cookiebot into your Vue / Nuxt / React application. Manage cookies and consent efficiently while staying compliant with privacy regulations.
 ---
 
 ::u-page-hero
@@ -10,7 +10,7 @@ seo:
 Use the power of Cookiebot in your application.
 
 #description
-Easily integrate Cookiebot into your Vue / Nuxt application. Manage cookies and consent efficiently while staying compliant with privacy regulations.
+Easily integrate Cookiebot into your Vue / Nuxt / React application. Manage cookies and consent efficiently while staying compliant with privacy regulations.
 
 #links
   :::u-button
@@ -65,12 +65,19 @@ export default defineNuxtConfig({
   },
 });
 ```
+
+```tsx [react]
+import { ConsentBanner } from '@ambitiondev/react-cookiebot';
+
+// At the top of the <head> in Next.js and TanStack Start
+<ConsentBanner cookiebotId="COOKIEBOT_ID_HERE" />
+```
 :::
 #title
 Easy setup and configuration
 
 #description
-Integrating Cookiebot into your Vue / Nuxt application is a breeze. With just a few simple steps, you can have Cookiebot up and running in no time.
+Integrating Cookiebot into your Vue / Nuxt / React application is a breeze. With just a few simple steps, you can have Cookiebot up and running in no time.
 ::
 
 ::u-page-section
@@ -107,7 +114,7 @@ Shipped with awesome features
   to: https://content.nuxt.com
   ---
   #title
-  Support for Vue/Nuxt i18n
+  Support for i18n
   
   #description
   Out of the box support to pick up the culture for your Cookiebot based on i18n locale settings.

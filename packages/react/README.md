@@ -1,0 +1,80 @@
+# @ambitiondev/react-cookiebot
+
+Add the Cookiebot consent banner and cookie declaration to your React app. It works with Next.js, TanStack Start and React without a framework.
+
+## Installation
+
+```bash
+npm install @ambitiondev/react-cookiebot
+```
+
+### Next.js and TanStack Start
+
+Add the banner at the top of the `<head>` in your root layout:
+
+```tsx
+import { ConsentBanner } from "@ambitiondev/react-cookiebot";
+
+<head>
+  <ConsentBanner cookiebotId="YOUR_COOKIEBOT_ID" />
+</head>;
+```
+
+### React with Vite
+
+Add the Vite plugin instead:
+
+```ts
+// vite.config.ts
+import { cookiebot } from "@ambitiondev/react-cookiebot/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react(), cookiebot({ cookiebotId: "YOUR_COOKIEBOT_ID" })],
+});
+```
+
+That's all. The consent banner shows up, and your other components use the same options.
+
+## Usage
+
+### Block scripts before consent
+
+By default, Cookiebot only blocks the scripts that you mark yourself. Set `blockingMode` to `"auto"` to also block the scripts that Cookiebot found in a scan of your website. Read more about [prior consent](https://vue-nuxt-cookiebot.netlify.app/react/prior-consent).
+
+### Cookie declaration
+
+```tsx
+import { CookieDeclaration } from "@ambitiondev/react-cookiebot";
+
+export default function CookiesPage() {
+  return <CookieDeclaration />;
+}
+```
+
+### Change consent
+
+```tsx
+"use client";
+
+import { useCookiebot } from "@ambitiondev/react-cookiebot";
+
+export function CookieSettings() {
+  const { renew } = useCookiebot();
+
+  return (
+    <button type="button" onClick={renew}>
+      Cookie settings
+    </button>
+  );
+}
+```
+
+## Documentation
+
+Read about all options and methods in the [documentation](https://vue-nuxt-cookiebot.netlify.app/react/installation).
+
+## License
+
+[MIT](https://github.com/ambitiondev/cookiebot/blob/main/LICENSE)

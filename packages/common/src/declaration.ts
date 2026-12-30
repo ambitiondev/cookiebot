@@ -1,6 +1,9 @@
 import { getOptionAttributes } from "./attributes.js";
 import { createScript } from "./script.js";
-import type { ICookiebotPluginOptions } from "./types.js";
+import type {
+  ICookiebotPluginOptions,
+  ICookiebotScriptOptions,
+} from "./types.js";
 import { COOKIE_DECLARATION_URL } from "./urls.js";
 
 const DECLARATION_ID = "AppCookiebotCookieDeclaration";
@@ -12,7 +15,7 @@ const SELECTOR = `#${DECLARATION_ID}, [data-cp-id="${DECLARATION_ID}"]`;
  */
 export function addCookieDeclaration(
   element: HTMLElement,
-  options: ICookiebotPluginOptions,
+  options: ICookiebotPluginOptions & ICookiebotScriptOptions,
 ) {
   if (element.querySelector(SELECTOR)) return false;
 

@@ -85,3 +85,9 @@ export interface ICookiebotPluginOptions extends Partial<ICookiebotOptions> {
    */
   cookiebotId: string;
 }
+
+export interface ICookiebotScriptOptions
+  extends Partial<ICookiebotPluginOptions> {
+  /** For apps with a Content Security Policy that uses a nonce */
+  nonce?: string;
+}

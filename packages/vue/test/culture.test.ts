@@ -72,7 +72,7 @@ describe("culture of the consent banner", () => {
     { banner: "its own banner", html: "" },
     {
       banner: "the banner of the Vite plugin",
-      html: '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-vite></script>',
+      html: '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-html></script>',
     },
   ])("follows the ref of the last page with $banner", async ({ html }) => {
     vi.spyOn(console, "warn").mockImplementation(() => false);
@@ -166,7 +166,7 @@ describe("culture of the consent banner", () => {
 
   test("applies a ref to the banner of the Vite plugin and follows it", async () => {
     document.head.innerHTML =
-      '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-vite data-cbid="vite-id"></script>';
+      '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-html data-cbid="vite-id"></script>';
 
     const culture = ref("nl");
     const { cookiebot } = setup({ culture });

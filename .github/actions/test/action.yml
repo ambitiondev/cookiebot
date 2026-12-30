@@ -34,6 +34,10 @@ runs:
             pnpm exec playwright install chromium
             NUXT_PUBLIC_COOKIEBOT_ID="${{ inputs.cookiebot-id }}" COOKIEBOT_ID="${{ inputs.cookiebot-id }}" pnpm run ${{ inputs.script }}
             ;;
+          packages/react* )
+            pnpm exec playwright-core install chromium
+            pnpm run ${{ inputs.script }}
+            ;;
           * )
             pnpm run ${{ inputs.script }}
             ;;

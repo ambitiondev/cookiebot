@@ -1,16 +1,16 @@
 // Vendor
 import { App } from "vue";
 
-// Types
-import type { ICookiebotPluginOptions } from "@ambitiondev/cookiebot-common";
-
-// Local
-import { runScriptsAfterNavigation } from "./router.js";
+// Common
+import {
+  runNewScripts,
+  type ICookiebotPluginOptions,
+} from "@ambitiondev/cookiebot-common";
 
 const cookieBot = {
   install: (app: App, options: ICookiebotPluginOptions) => {
     app.provide("cookieBotOptions", options || {});
-    runScriptsAfterNavigation(app);
+    runNewScripts();
   },
 };
 

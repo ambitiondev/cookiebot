@@ -1,7 +1,5 @@
-import { setBannerCulture } from "@ambitiondev/cookiebot-common";
+import { BANNER_ID, setBannerCulture } from "@ambitiondev/cookiebot-common";
 import { isRef, watch, type MaybeRef } from "vue";
-
-import { BANNER_ID } from "./attributes.js";
 
 let stopFollowing: (() => void) | undefined;
 

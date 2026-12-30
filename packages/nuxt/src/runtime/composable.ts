@@ -12,8 +12,7 @@ import { isRef, warn } from "vue";
 import {
   addCookieDeclaration,
   clearCookiebot,
-  removeCookieDeclaration,
-  renewCookiebot,
+  createCookiebot,
   runCookiebotScripts,
 } from "@ambitiondev/cookiebot-common";
 
@@ -25,6 +24,10 @@ import { getOptions, type CookiebotSettings } from "./options";
 export function useCookiebot(settings?: CookiebotSettings) {
   const nuxtApp = useNuxtApp();
   const cookiebotId = getCookiebotId();
+  const { removeDeclaration, renew } = createCookiebot({
+    getOptions: () => getOptions(nuxtApp, settings),
+    warn,
+  });
 
   const culture = computed<string | undefined>(
     () => getOptions(nuxtApp, settings).culture,
@@ -56,13 +59,7 @@ export function useCookiebot(settings?: CookiebotSettings) {
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
-    const _element = unref(ref);
-
-    if (!_element) {
-      return warn("No HTML element or element ref is given. Aborting...");
-    }
-
-    removeCookieDeclaration(_element);
+    removeDeclaration(unref(ref));
   }
 
   async function consentBanner() {
@@ -83,12 +80,6 @@ export function useCookiebot(settings?: CookiebotSettings) {
   async function resetConsentBanner() {
     await destroyConsentBanner();
     await consentBanner();
-  }
-
-  function renew() {
-    if (!renewCookiebot()) {
-      warn("Not able to renew consent. Cookiebot instance is not defined.");
-    }
   }
 
   return {

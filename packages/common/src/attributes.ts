@@ -1,4 +1,4 @@
-import type { ICookiebotOptions, ICookiebotPluginOptions } from "./types.js";
+import type { ICookiebotOptions, ICookiebotScriptOptions } from "./types.js";
 
 type Attributes = Record<string, string>;
 
@@ -12,7 +12,7 @@ function normalizeConsentMode(consentmode?: ICookiebotOptions["consentmode"]) {
 
 /** The attributes that the consent banner and the cookie declaration share */
 export function getOptionAttributes(
-  options: Partial<ICookiebotOptions>,
+  options: ICookiebotScriptOptions,
 ): Attributes {
   const attributes = {
     "data-type": options.type,
@@ -20,6 +20,7 @@ export function getOptionAttributes(
     "data-culture": options.culture,
     "data-blockingmode": options.blockingMode,
     "data-consentmode": normalizeConsentMode(options.consentmode),
+    nonce: options.nonce,
   };
 
   return Object.fromEntries(
@@ -30,7 +31,7 @@ export function getOptionAttributes(
 }
 
 export function getBannerAttributes(
-  options: Partial<ICookiebotPluginOptions>,
+  options: ICookiebotScriptOptions,
 ): Attributes {
   return {
     "data-cbid": options.cookiebotId ?? "",

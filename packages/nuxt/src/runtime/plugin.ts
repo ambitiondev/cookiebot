@@ -2,7 +2,7 @@
 import { defineNuxtPlugin } from "#app";
 
 // Cookiebot common imports
-import { runCookiebotScripts } from "@ambitiondev/cookiebot-common";
+import { runNewScripts } from "@ambitiondev/cookiebot-common";
 
 // Module imports
 import { autoConsentBanner } from "#cookiebot-options";
@@ -20,8 +20,5 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     useBannerScript(() => getOptions(nuxtApp), "server");
   }
 
-  nuxtApp.hook("page:finish", () => {
-    // Wait until Nuxt has added the scripts of the new page
-    setTimeout(runCookiebotScripts);
-  });
+  runNewScripts();
 });

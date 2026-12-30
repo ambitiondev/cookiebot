@@ -42,5 +42,8 @@
     "typecheck": "tsc --noEmit",
     "--- 🤓 Developer Tools ---": "",
     "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "vite": "^8.1.5"
   }
 }

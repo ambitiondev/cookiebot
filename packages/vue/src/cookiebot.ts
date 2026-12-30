@@ -1,23 +1,16 @@
 // Vendor
 import {
-  addCookieDeclaration,
-  CONSENT_BANNER_URL,
-  clearCookiebot,
-  createScript,
-  getBannerAttributes,
+  createCookiebot,
+  getHtmlBannerOptions,
   mergeOptions,
-  removeCookieDeclaration,
-  renewCookiebot,
+  runNewScripts,
   type ICookiebotPluginOptions,
   type ICookiebotOptions,
 } from "@ambitiondev/cookiebot-common";
-import { getCurrentInstance, inject, unref, warn, type MaybeRef } from "vue";
+import { inject, unref, warn, type MaybeRef } from "vue";
 
 // Local
-import { BANNER_ID, VITE_ATTRIBUTE } from "./attributes.js";
 import { followCulture, stopFollowingCulture } from "./culture.js";
-import { runScriptsAfterNavigation } from "./router.js";
-import { getViteOptions } from "./vite-options.js";
 
 export interface CookiebotSettings
   extends Omit<Partial<ICookiebotOptions>, "culture"> {
@@ -33,7 +26,7 @@ export function useCookiebot(settings?: CookiebotSettings) {
     "cookieBotOptions",
     {},
   );
-  const viteOptions = getViteOptions();
+  const viteOptions = getHtmlBannerOptions();
 
   function getOptions() {
     return mergeOptions(viteOptions, pluginOptions, {
@@ -43,8 +36,7 @@ export function useCookiebot(settings?: CookiebotSettings) {
   }
 
   // With the Vite plugin, app.use() isn't needed. So do its work here.
-  const app = getCurrentInstance()?.appContext.app;
-  if (viteOptions && app) runScriptsAfterNavigation(app);
+  if (viteOptions) runNewScripts();
 
   if (typeof getOptions().cookiebotId === "undefined") {
     warn(
@@ -52,62 +44,24 @@ export function useCookiebot(settings?: CookiebotSettings) {
     );
   }
 
+  const cookiebot = createCookiebot({ getOptions, warn });
+
   async function consentBanner() {
-    const existingScript = document.getElementById(BANNER_ID);
-
-    if (!existingScript) {
-      // Cookiebot can only block scripts that run after it
-      document.head.prepend(
-        createScript(
-          CONSENT_BANNER_URL,
-          { id: BANNER_ID, ...getBannerAttributes(getOptions()) },
-          // Runs before other scripts that are added later and keep their order
-          false,
-        ),
-      );
-    } else if (!existingScript.hasAttribute(VITE_ATTRIBUTE)) {
-      warn("Consent banner already initialized. Skipping...");
-    }
-
+    cookiebot.addBanner();
     await followCulture(settings?.culture);
   }
 
   async function cookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
-    const _ref = unref(ref);
-    const options = getOptions();
-    const { cookiebotId } = options;
-
-    if (!_ref) {
-      return warn(
-        "No HTML element or element ref is given to inject cookie declaration script. Skipping...",
-      );
-    }
-
-    if (!cookiebotId) {
-      return warn("No Cookiebot ID found. Please set a valid ID");
-    }
-
-    if (!addCookieDeclaration(_ref, { ...options, cookiebotId })) {
-      warn("Consent page already initialized. Skipping...");
-    }
+    cookiebot.addDeclaration(unref(ref));
   }
 
   async function destroyConsentBanner() {
-    clearCookiebot();
-
     stopFollowingCulture();
-
-    document.getElementById(BANNER_ID)?.remove();
+    cookiebot.removeBanner();
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
-    const _ref = unref(ref);
-
-    if (!_ref) {
-      return warn("No HTML element or element ref is given. Aborting...");
-    }
-
-    removeCookieDeclaration(_ref);
+    cookiebot.removeDeclaration(unref(ref));
   }
 
   async function resetConsentBanner() {
@@ -115,18 +69,12 @@ export function useCookiebot(settings?: CookiebotSettings) {
     await consentBanner();
   }
 
-  function renew() {
-    if (!renewCookiebot()) {
-      warn("Not able to renew consent. Cookiebot instance is not defined.");
-    }
-  }
-
   return {
     consentBanner,
     cookieDeclaration,
     destroyConsentBanner,
     destroyCookieDeclaration,
-    renew,
+    renew: cookiebot.renew,
     resetConsentBanner,
   };
 }

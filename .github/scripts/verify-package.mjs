@@ -1,4 +1,4 @@
-// Installs the packed Nuxt and Vue packages in new apps, outside this workspace,
+// Installs the packed Nuxt, Vue and React packages in new apps, outside this workspace,
 // and checks that the apps build and contain the consent banner. This catches
 // files or dependencies that are missing from the published packages, which the
 // other tests can't see because they use the source code.
@@ -23,6 +23,8 @@ const dir = mkdtempSync(join(tmpdir(), "verify-cookiebot-"));
 const packs = join(dir, "packs");
 const nuxtApp = join(dir, "nuxt-app");
 const vueApp = join(dir, "vue-app");
+const reactApp = join(dir, "react-app");
+const nextApp = join(dir, "next-app");
 const cookiebotId = "11111111-2222-3333-4444-555555555555";
 
 const run = (command, args, cwd, env = {}) =>
@@ -107,11 +109,12 @@ onMounted(() => cookieDeclaration(declaration));
   );
 }
 
-function createVueApp() {
-  mkdirSync(join(vueApp, "src"), { recursive: true });
+/** An app with Vite, which uses the Vite plugin of the package */
+function createViteApp(app, name, main) {
+  mkdirSync(join(app, "src"), { recursive: true });
   writeFileSync(
-    join(vueApp, "vite.config.ts"),
-    `import { cookiebot } from "@ambitiondev/vue-cookiebot/vite";
+    join(app, "vite.config.ts"),
+    `import { cookiebot } from "@ambitiondev/${name}-cookiebot/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -120,9 +123,10 @@ export default defineConfig({
 `,
   );
   writeFileSync(
-    join(vueApp, "tsconfig.json"),
+    join(app, "tsconfig.json"),
     JSON.stringify({
       compilerOptions: {
+        jsx: "react-jsx",
         lib: ["ES2022", "DOM"],
         module: "esnext",
         moduleResolution: "bundler",
@@ -135,19 +139,24 @@ export default defineConfig({
     }),
   );
   writeFileSync(
-    join(vueApp, "index.html"),
+    join(app, "index.html"),
     `<!doctype html>
 <html>
   <head></head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
 `,
   );
-  writeFileSync(
-    join(vueApp, "src/main.ts"),
+  writeFileSync(join(app, "src/main.tsx"), main);
+}
+
+const createVueApp = () =>
+  createViteApp(
+    vueApp,
+    "vue",
     `import {
   useCookiebot,
   type ICookiebotOptions,
@@ -168,26 +177,73 @@ createApp({
 }).mount("#app");
 `,
   );
+
+const createReactApp = () =>
+  createViteApp(
+    reactApp,
+    "react",
+    `import { CookieDeclaration } from "@ambitiondev/react-cookiebot";
+import { createRoot } from "react-dom/client";
+
+createRoot(document.getElementById("app")!).render(
+  <CookieDeclaration culture="nl" />,
+);
+`,
+  );
+
+function createNextApp() {
+  mkdirSync(join(nextApp, "app"), { recursive: true });
+  writeFileSync(
+    join(nextApp, "app/layout.tsx"),
+    `import { ConsentBanner } from "@ambitiondev/react-cookiebot";
+import type { ReactNode } from "react";
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <ConsentBanner cookiebotId={process.env.COOKIEBOT_ID ?? ""} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+`,
+  );
+  writeFileSync(
+    join(nextApp, "app/page.tsx"),
+    `import { CookieDeclaration } from "@ambitiondev/react-cookiebot";
+
+export default function Page() {
+  return (
+    <main>
+      Verify package
+      <CookieDeclaration />
+    </main>
+  );
+}
+`,
+  );
 }
 
-function checkVueBuild() {
-  const assets = join(vueApp, "dist/assets");
+function checkViteBuild(app) {
+  const assets = join(app, "dist/assets");
   const code = readdirSync(assets)
     .filter((file) => file.endsWith(".js"))
     .map((file) => readFileSync(join(assets, file), "utf8"))
     .join("\n");
 
-  checkBanner(readFileSync(join(vueApp, "dist/index.html"), "utf8"));
+  checkBanner(readFileSync(join(app, "dist/index.html"), "utf8"));
 
   if (!code.includes("/cd.js")) {
     throw new Error("The cookie declaration is missing from the build");
   }
 }
 
-async function checkNuxtServer() {
+async function checkServer(app, file, args = []) {
   const port = await getFreePort();
-  const server = spawn("node", [".output/server/index.mjs"], {
-    cwd: nuxtApp,
+  const server = spawn("node", [file, ...args], {
+    cwd: app,
     env: {
       ...process.env,
       HOST: "127.0.0.1",
@@ -238,8 +294,43 @@ try {
   });
   run("npx", ["tsc"], vueApp);
   run("npx", ["vite", "build"], vueApp);
-  checkVueBuild();
+  checkViteBuild(vueApp);
   console.log("The packed package works in a new Vue app");
+
+  const react = pack("react");
+
+  // The oldest version of React that the package supports
+  createReactApp();
+  install(reactApp, {
+    "@ambitiondev/react-cookiebot": react,
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    react: "~18.0.0",
+    "react-dom": "~18.0.0",
+    typescript: "^5",
+    vite: "^8",
+  });
+  run("npx", ["tsc"], reactApp);
+  run("npx", ["vite", "build"], reactApp);
+  checkViteBuild(reactApp);
+  console.log("The packed package works in a new React app");
+
+  createNextApp();
+  install(nextApp, {
+    "@ambitiondev/react-cookiebot": react,
+    "@types/node": "^24",
+    "@types/react": "^19",
+    next: "^16",
+    react: "^19",
+    "react-dom": "^19",
+    typescript: "^5",
+  });
+  run("npx", ["next", "build"], nextApp, {
+    COOKIEBOT_ID: cookiebotId,
+    NEXT_TELEMETRY_DISABLED: "1",
+  });
+  await checkServer(nextApp, "node_modules/next/dist/bin/next", ["start"]);
+  console.log("The packed package works in a new Next.js app");
 
   createNuxtApp();
   install(nuxtApp, {
@@ -247,7 +338,7 @@ try {
     nuxt: "^4",
   });
   run("npx", ["nuxi", "build"], nuxtApp, { NUXT_TELEMETRY_DISABLED: "1" });
-  await checkNuxtServer();
+  await checkServer(nuxtApp, ".output/server/index.mjs");
   console.log("The packed package works in a new Nuxt app");
 } finally {
   rmSync(dir, { force: true, recursive: true });

@@ -28,6 +28,15 @@ dist-transpiled
 .build-*
 .netlify
 
+# Next.js and TanStack Start
+.next
+next-env.d.ts
+routeTree.gen.ts
+*.tsbuildinfo
+
+# The Vue sandbox is installed on its own
+packages/vue/sandbox/pnpm-lock.yaml
+
 # Env
 .env
 

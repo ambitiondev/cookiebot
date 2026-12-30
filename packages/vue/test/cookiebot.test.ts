@@ -168,7 +168,7 @@ describe("Cookiebot - composable", () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
     const script = document.createElement("script");
     script.id = "AppCookiebotConsentBanner";
-    script.setAttribute("data-cookiebot-vite", "");
+    script.setAttribute("data-cookiebot-html", "");
     document.head.prepend(script);
     spy.mockClear();
 
