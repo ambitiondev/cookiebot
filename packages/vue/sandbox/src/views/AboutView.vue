@@ -1,20 +1,26 @@
 <script setup lang="ts">
 // Vendor
 import { useCookiebot } from "../../../src/cookiebot";
-import { onMounted, useTemplateRef } from "vue";
+import { onMounted, useTemplateRef, watch } from "vue";
+import { locale } from "../locale";
 
 // Refs
 const cookieDeclarationRef = useTemplateRef("cookie-declaration");
 
 // Composable
-const { cookieDeclaration } = useCookiebot({
+const { cookieDeclaration, destroyCookieDeclaration } = useCookiebot({
   consentmode: "disabled",
-  culture: "dk",
+  culture: locale,
   level: "implied",
 });
 
 onMounted(() => {
   cookieDeclaration(cookieDeclarationRef);
+});
+
+watch(locale, async () => {
+  await destroyCookieDeclaration(cookieDeclarationRef);
+  await cookieDeclaration(cookieDeclarationRef);
 });
 </script>
 

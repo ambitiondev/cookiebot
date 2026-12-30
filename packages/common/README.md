@@ -1,6 +1,6 @@
 # @ambitiondev/cookiebot-common
 
-Shared types and script helpers for the Cookiebot packages for Vue and Nuxt.
+Shared types and helpers for the Cookiebot packages. They don't depend on a framework.
 
 You normally don't install this package yourself. It is a dependency of:
 

@@ -42,7 +42,10 @@ describe("cookieBot plugin", () => {
 
   test("runs Cookiebot scripts after router navigation", async () => {
     const runScripts = vi.fn();
-    window.Cookiebot = { runScripts } as unknown as typeof window.Cookiebot;
+    window.Cookiebot = {
+      consented: true,
+      runScripts,
+    } as unknown as typeof window.Cookiebot;
 
     const { afterEachNavigation, navigate, provide } = installPlugin();
 
@@ -53,6 +56,17 @@ describe("cookieBot plugin", () => {
 
     await navigate();
     expect(runScripts).toHaveBeenCalledTimes(1);
+  });
+
+  test("doesn't run scripts after navigation without consent", async () => {
+    const runScripts = vi.fn();
+    window.Cookiebot = {
+      consented: false,
+      runScripts,
+    } as unknown as typeof window.Cookiebot;
+
+    await installPlugin().navigate();
+    expect(runScripts).not.toHaveBeenCalled();
   });
 
   test("does nothing when Cookiebot runScripts is unavailable", async () => {
@@ -91,6 +105,7 @@ describe("cookieBot plugin", () => {
     let hook: Hook | undefined;
 
     window.Cookiebot = {
+      consented: true,
       runScripts: () => events.push("runScripts"),
     } as unknown as typeof window.Cookiebot;
     app.config.globalProperties.$router = {

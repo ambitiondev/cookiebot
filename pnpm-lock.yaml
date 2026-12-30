@@ -41,9 +41,6 @@ importers:
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
-      rollup:
-        specifier: ^4.62.4
-        version: 4.62.4
       typescript:
         specifier: 5.9.3
         version: 5.9.3

@@ -1,83 +1,54 @@
-// @vitest-environment jsdom
-
 // Vendor
-import { describe, test, expect } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 // Utils
-import {
-  createScriptWithOptions,
-  removeScript,
-  isScriptAttribute,
-} from "../src/script";
+import { createScript, ignoreAppScripts } from "../src";
 
-describe("createScriptWithOptions", () => {
-  test("should create a script tag with the correct attributes and content", async () => {
-    const options = [
-      {
-        name: "id",
-        value: "id_here",
-      },
-      {
-        name: "data-cbid",
-        value: "cb_id",
-      },
-    ];
+describe("createScript", () => {
+  test("creates a script with attributes", () => {
+    const script = createScript("https://example.com/script.js", {
+      id: "test-id",
+      "data-cbid": "cb-id",
+    });
 
-    const scriptTag = await createScriptWithOptions(
-      options,
-      "https://example.com/script.js",
-      true,
-      "text/javascript",
-    );
-
-    expect(scriptTag).toBeInstanceOf(HTMLScriptElement);
-    expect(scriptTag.src).toBe("https://example.com/script.js");
-    expect(scriptTag.async).toBe(true);
-    expect(scriptTag.type).toBe("text/javascript");
+    expect(script).toBeInstanceOf(HTMLScriptElement);
+    expect(script.src).toBe("https://example.com/script.js");
+    expect(script.async).toBe(true);
+    expect(script.id).toBe("test-id");
+    expect(script.dataset.cbid).toBe("cb-id");
   });
 
-  test("should remove script element from the context and reset HTML", async () => {
-    const context = document.createElement("div");
-    const script = document.createElement("script");
-    script.id = "my-script";
-    context.appendChild(script);
-
-    await removeScript(context, script, true);
-
-    expect(context.contains(script)).toBe(false);
-    expect(context.innerHTML).toBe("");
-  });
-
-  test("should remove a script element when script is a string", async () => {
-    const context = document.createElement("div");
-    const scriptId = "my-script";
-    const script = document.createElement("script");
-    script.id = scriptId;
-    context.appendChild(script);
-
-    await removeScript(context, scriptId);
-
-    expect(context.contains(script)).toBe(false);
-  });
-
-  test("should not throw when script string does not match an element", async () => {
-    const context = document.createElement("div");
-
-    await expect(
-      removeScript(context, "missing-script"),
-    ).resolves.toBeUndefined();
-
-    expect(context.innerHTML).toBe("");
+  test("can keep the order of scripts", () => {
+    expect(createScript("/script.js", {}, false).async).toBe(false);
   });
 });
 
-describe("isScriptAttribute", () => {
-  test("returns true for valid ScriptAttribute objects", () => {
-    const validAttribute = { name: "data-test", value: "test-value" };
-    expect(isScriptAttribute(validAttribute)).toBe(true);
+describe("ignoreAppScripts", () => {
+  test("only marks scripts of the app", () => {
+    expect(
+      ignoreAppScripts(
+        '<script src="/app.js"></script><script src="/other.js"></script>',
+        (attributes) => attributes.includes("/app.js"),
+      ),
+    ).toBe(
+      '<script data-cookieconsent="ignore" src="/app.js"></script><script src="/other.js"></script>',
+    );
   });
-  test("returns false for invalid ScriptAttribute objects", () => {
-    const invalidAttribute = { name: "data-test" };
-    expect(isScriptAttribute(invalidAttribute)).toBe(false);
+
+  test("passes the attributes and the HTML after the tag", () => {
+    const isAppScript = vi.fn(() => false);
+
+    ignoreAppScripts("<p></p><script async>run()</script>", isAppScript);
+
+    expect(isAppScript).toHaveBeenCalledExactlyOnceWith(
+      " async",
+      "run()</script>",
+    );
+  });
+
+  test("leaves scripts that are already marked alone", () => {
+    const html = '<script data-cookieconsent="marketing"></script>';
+
+    expect(ignoreAppScripts(html, () => true)).toBe(html);
   });
 });

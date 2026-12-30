@@ -2,140 +2,57 @@
 import {
   computed,
   createError,
-  ref,
   unref,
   useNuxtApp,
   type MaybeRef,
 } from "#imports";
-import { warn } from "vue";
+import { isRef, warn } from "vue";
 
 // Cookiebot common imports
 import {
-  COOKIE_DECLARATION_URL,
-  createScriptWithOptions,
-  removeScript,
-  isScriptAttribute,
-  type ICookiebotOptions,
+  addCookieDeclaration,
+  clearCookiebot,
+  removeCookieDeclaration,
+  renewCookiebot,
+  runCookiebotScripts,
 } from "@ambitiondev/cookiebot-common";
-
-// Module imports
-import {
-  blockingMode as blockingModeFromOptions,
-  consentmode as consentmodeFromOptions,
-  culture as cultureFromOptions,
-  level as levelFromOptions,
-  type as typeFromOptions,
-} from "#cookiebot-options";
 
 // utils
 import { startNewBannerScript, useBannerScript } from "./banner-script";
 import { getCookiebotId } from "./cookiebot-id";
+import { getOptions, type CookiebotSettings } from "./options";
 
-function normalizeConsentModeAttribute(
-  consentmode:
-    | Partial<ICookiebotOptions>["consentmode"]
-    | "disabled"
-    | undefined,
-) {
-  if (consentmode === false || consentmode === "disabled") {
-    return "disabled";
-  }
-
-  if (consentmode === true) {
-    return "true";
-  }
-
-  return undefined;
-}
-
-export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
+export function useCookiebot(settings?: CookiebotSettings) {
   const nuxtApp = useNuxtApp();
-  const { $i18n } = nuxtApp;
   const cookiebotId = getCookiebotId();
-  const {
-    blockingMode: blockingModeOverride,
-    consentmode: consentmodeOverride,
-    culture: cultureOverride,
-    level: levelOverride,
-    type: typeOverride,
-  } = settings || {};
-
-  const isCookieDeclarationProcessing = ref<boolean>(false);
 
   const culture = computed<string | undefined>(
-    () =>
-      cultureOverride ||
-      cultureFromOptions ||
-      // @ts-expect-error - cannot determine if i18n is installed
-      ($i18n?.locale?.value as string | undefined) ||
-      undefined,
+    () => getOptions(nuxtApp, settings).culture,
   );
 
   function getBannerScript() {
     return useBannerScript(
-      {
-        type: typeOverride || typeFromOptions,
-        level: levelOverride || levelFromOptions,
-        culture: culture.value,
-        blockingMode: blockingModeOverride || blockingModeFromOptions,
-        consentmode: consentmodeOverride ?? consentmodeFromOptions,
-      },
+      () => getOptions(nuxtApp, settings),
       "manual",
+      isRef(settings?.culture),
     );
   }
 
   async function cookieDeclaration(wrapper: MaybeRef<HTMLElement | null>) {
     const _element = unref(wrapper);
 
-    if (isCookieDeclarationProcessing.value) {
-      return warn("Cookie declaration is already in progress.");
-    }
-
-    isCookieDeclarationProcessing.value = true;
-
     if (!_element || !cookiebotId) {
-      isCookieDeclarationProcessing.value = false;
-
       throw createError({
         statusCode: 400,
         message: `Cookie declaration requires the following missing properties: ${!_element ? "wrapper element" : ""}${!_element && !cookiebotId ? ", " : ""}${!cookiebotId ? "cookiebotId" : ""}`,
       });
     }
 
-    const _settings = [
-      {
-        name: "data-type",
-        value: typeOverride || typeFromOptions,
-      },
-      {
-        name: "data-level",
-        value: levelOverride || levelFromOptions,
-      },
-      {
-        name: "data-culture",
-        value: culture.value,
-      },
-      {
-        name: "data-blockingmode",
-        value: blockingModeOverride || blockingModeFromOptions,
-      },
-      {
-        name: "data-consentmode",
-        value: normalizeConsentModeAttribute(
-          consentmodeOverride ?? consentmodeFromOptions,
-        ),
-      },
-    ].filter((value) => value && isScriptAttribute(value));
+    const options = { ...getOptions(nuxtApp, settings), cookiebotId };
 
-    const script = await createScriptWithOptions(
-      _settings,
-      COOKIE_DECLARATION_URL(cookiebotId),
-      true,
-    );
-
-    await _element.appendChild(script);
-
-    isCookieDeclarationProcessing.value = false;
+    if (!addCookieDeclaration(_element, options)) {
+      warn("Cookie declaration already initialized. Skipping...");
+    }
   }
 
   async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
@@ -145,30 +62,17 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
       return warn("No HTML element or element ref is given. Aborting...");
     }
 
-    const scriptEl = document.getElementById("CookieDeclaration");
-
-    if (scriptEl) {
-      await removeScript(_element, "CookieDeclaration");
-    }
-
-    _element.innerHTML = "";
+    removeCookieDeclaration(_element);
   }
 
   async function consentBanner() {
     await nuxtApp.runWithContext(() => getBannerScript().load());
 
-    if (
-      typeof window?.Cookiebot?.runScripts === "function" &&
-      window?.Cookiebot?.consented === true
-    ) {
-      window?.Cookiebot?.runScripts();
-    }
+    runCookiebotScripts();
   }
 
   async function destroyConsentBanner() {
-    window.Cookiebot = undefined;
-    window.CookieConsent = undefined;
-    window.CookieConsentDialog = undefined;
+    clearCookiebot();
 
     nuxtApp.runWithContext(() => {
       getBannerScript().remove();
@@ -182,11 +86,9 @@ export function useCookiebot(settings?: Partial<ICookiebotOptions>) {
   }
 
   function renew() {
-    if (typeof window.Cookiebot?.renew === "function") {
-      return window.Cookiebot.renew();
+    if (!renewCookiebot()) {
+      warn("Not able to renew consent. Cookiebot instance is not defined.");
     }
-
-    warn("Not able to renew consent. Cookiebot instance is not defined.");
   }
 
   return {

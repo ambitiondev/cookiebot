@@ -1,54 +1,36 @@
-// Types
-interface ScriptAttribute {
-  name: string;
-  value: string;
-}
-
-export const isScriptAttribute = (obj: unknown): obj is ScriptAttribute => {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    "name" in obj &&
-    "value" in obj &&
-    typeof (obj as ScriptAttribute).name === "string" &&
-    typeof (obj as ScriptAttribute).value === "string"
-  );
-};
-
-export const createScriptWithOptions = async (
-  options: ScriptAttribute[],
+export function createScript(
   src: string,
+  attributes: Record<string, string>,
   async = true,
-  scriptType = "text/javascript",
-) => {
-  const script: HTMLScriptElement = document.createElement("script");
+) {
+  const script = document.createElement("script");
 
   script.src = src;
-  script.type = scriptType;
   script.async = async;
 
-  await Promise.all(
-    options.map((option: ScriptAttribute) => {
-      return script.setAttribute(option.name, option.value);
-    }),
-  );
+  for (const [name, value] of Object.entries(attributes)) {
+    script.setAttribute(name, value);
+  }
 
   return script;
-};
+}
 
-export const removeScript = async (
-  context: HTMLElement | HTMLBodyElement,
-  script: HTMLElement | string,
-  resetHTML = false,
-) => {
-  const _script =
-    typeof script === "string" ? context.querySelector(`#${script}`) : script;
-
-  if (_script !== null) {
-    await context.removeChild(_script);
-  }
-
-  if (resetHTML === true) {
-    context.innerHTML = "";
-  }
-};
+/**
+ * Mark the scripts of the app itself in a piece of HTML, so Cookiebot leaves
+ * them alone. With automatic blocking it holds them back otherwise, which breaks
+ * the app.
+ */
+export function ignoreAppScripts(
+  html: string,
+  /** Gets the attributes of a script tag, and the HTML that comes after it */
+  isAppScript: (attributes: string, rest: string) => boolean,
+) {
+  return html.replace(
+    /<script\b([^>]*)>/g,
+    (tag, attributes: string, offset: number) =>
+      !attributes.includes("data-cookieconsent") &&
+      isAppScript(attributes, html.slice(offset + tag.length))
+        ? tag.replace("<script", '<script data-cookieconsent="ignore"')
+        : tag,
+  );
+}

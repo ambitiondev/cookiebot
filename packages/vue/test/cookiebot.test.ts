@@ -476,6 +476,24 @@ describe("Cookiebot - composable", () => {
     expect(wrapper.html()).toEqual("<div></div>");
   });
 
+  test("Leaves a cookiedeclaration in another element alone", async () => {
+    const wrapper = await mount(CookiebotComponent, {
+      attachTo: document.body,
+      global: {
+        plugins: [[cookieBot, { cookiebotId: "test-id" }]],
+      },
+    });
+    const other = document.createElement("div");
+    other.innerHTML = "<p>Other content</p>";
+
+    await wrapper.vm.cookieDeclaration();
+    await wrapper.vm.destroyCookieDeclarationRaw(other);
+
+    expect(other.innerHTML).toBe("");
+    expect(wrapper.find("[data-cp-id]").exists()).toBeTruthy();
+    wrapper.unmount();
+  });
+
   test("Triggers an error when no cookiebot id is given", async () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
 
@@ -516,7 +534,7 @@ describe("Cookiebot - composable", () => {
     );
   });
 
-  test("Resets consent banner processing state after early return", async () => {
+  test("Adds the consent banner after an existing one is removed", async () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
 
     const wrapper = await mount(CookiebotComponent, {
@@ -551,9 +569,6 @@ describe("Cookiebot - composable", () => {
     ) as HTMLScriptElement | null;
 
     expect(cbScriptTag).not.toBeNull();
-    expect(spy).not.toHaveBeenCalledWith(
-      expect.stringContaining("Processing request. Aborting"),
-    );
   });
 
   test("Triggers an error when Cookiebot cannot renew", async () => {
@@ -573,7 +588,7 @@ describe("Cookiebot - composable", () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  test("Does not execute scripts double when processing", async () => {
+  test("Does not add scripts twice", async () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
 
     const wrapper = await mount(CookiebotComponent, {
@@ -603,7 +618,7 @@ describe("Cookiebot - composable", () => {
     expect(spy.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
-  test("Warns when consent banner is called while processing", async () => {
+  test("Warns when consent banner is called twice at once", async () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
 
     const wrapper = await mount(CookiebotComponent, {
@@ -625,11 +640,11 @@ describe("Cookiebot - composable", () => {
     await Promise.all([firstCall, secondCall]);
 
     expect(spy).toHaveBeenCalledWith(
-      expect.stringContaining("Processing request. Aborting"),
+      expect.stringContaining("Consent banner already initialized"),
     );
   });
 
-  test("Warns when cookie declaration is called while processing", async () => {
+  test("Warns when cookie declaration is called twice at once", async () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
 
     const wrapper = await mount(CookiebotComponent, {
@@ -651,7 +666,7 @@ describe("Cookiebot - composable", () => {
     await Promise.all([firstCall, secondCall]);
 
     expect(spy).toHaveBeenCalledWith(
-      expect.stringContaining("Processing request. Aborting"),
+      expect.stringContaining("Consent page already initialized"),
     );
   });
 
@@ -672,7 +687,7 @@ describe("Cookiebot - composable", () => {
     expect(renew).toHaveBeenCalledTimes(1);
   });
 
-  test("Resets cookie declaration processing state after early return", async () => {
+  test("Adds the cookie declaration after an existing one is removed", async () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => false);
 
     const wrapper = await mount(CookiebotComponent, {

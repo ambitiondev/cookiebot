@@ -120,6 +120,17 @@ describe("options from the Vite plugin", () => {
     });
   });
 
+  test("keeps an option when the composable passes undefined", async () => {
+    const { cookieDeclaration, wrapper } = await mountApp(
+      {},
+      { culture: undefined },
+    );
+
+    await cookieDeclaration(wrapper);
+
+    expect(wrapper.value?.querySelector("script")?.dataset.culture).toBe("nl");
+  });
+
   test("runs scripts after navigation once, also with several components", async () => {
     const { useCookiebot } = await loadPackage();
     const runScripts = vi.fn();
@@ -131,7 +142,10 @@ describe("options from the Vite plugin", () => {
       },
     });
 
-    window.Cookiebot = { runScripts } as unknown as typeof window.Cookiebot;
+    window.Cookiebot = {
+      consented: true,
+      runScripts,
+    } as unknown as typeof window.Cookiebot;
     mount(
       defineComponent({ render: () => [h(Child), h(Child)] }),
       {
