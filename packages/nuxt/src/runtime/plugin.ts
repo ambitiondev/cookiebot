@@ -17,7 +17,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
 
   if (autoConsentBanner) {
     // Adds the script to the server HTML, so it loads as early as possible
-    useBannerScript(getOptions(nuxtApp), "server");
+    useBannerScript(() => getOptions(nuxtApp), "server");
   }
 
   nuxtApp.hook("page:finish", () => {
