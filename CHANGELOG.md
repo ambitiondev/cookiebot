@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.1.0](https://github.com/ambitiondev/cookiebot/compare/v5.0.0...v5.1.0) (2026-12-31)
+
+
+### Features
+
+* **many:** add useCookiebotConsent() to follow the consent of a visitor ([#48](https://github.com/ambitiondev/cookiebot/issues/48)) ([810d6e1](https://github.com/ambitiondev/cookiebot/commit/810d6e1a115522744ad084c8506708d90a04a47b))
+
 ## [5.0.0](https://github.com/ambitiondev/cookiebot/compare/v4.0.2...v5.0.0) (2026-12-31)
 
 
