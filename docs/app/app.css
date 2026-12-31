@@ -1,17 +1,55 @@
-/* Electric Blue. "Success" is the color of tips. */
+/* "Success" is the color of tips, "info" of notes */
 :root {
+  /* Electric Blue */
   --ui-primary: #1a56f5;
   --ui-success: #1a56f5;
   --ui-color-success-600: #1a56f5;
+  --ui-info: #1a56f5;
+  --ui-color-info-600: #1a56f5;
   /* The yellow of Nuxt UI is too light to read */
   --ui-warning: #894b00;
   --ui-color-warning-600: #894b00;
+
+  --ui-text-highlighted: #0a0a0a;
+  --ui-text: #262626;
+  --ui-text-toned: #525252;
+  --ui-text-muted: #525252;
+  --ui-text-dimmed: #737373;
+  --ui-text-inverted: #fafafa;
+
+  --ui-bg: #fafafa;
+  --ui-bg-muted: #f5f5f5;
+  --ui-bg-elevated: #f5f5f5;
+  --ui-bg-accented: #e5e5e5;
+  --ui-bg-inverted: #101820;
 }
 
-/* Periwinkle */
 .dark {
+  /* Midnight, and the soft text on it */
+  --midnight: #101820;
+  --soft: #e1e0f3;
+
+  /* Periwinkle */
   --ui-primary: #908cca;
   --ui-success: #908cca;
   --ui-color-success-300: #908cca;
+  --ui-info: var(--ui-color-info-400);
   --ui-warning: var(--ui-color-warning-400);
+
+  --ui-text-highlighted: #fafafa;
+  --ui-text: var(--soft);
+  --ui-text-toned: color-mix(in srgb, var(--soft) 85%, var(--midnight));
+  --ui-text-muted: color-mix(in srgb, var(--soft) 70%, var(--midnight));
+  --ui-text-dimmed: color-mix(in srgb, var(--soft) 55%, var(--midnight));
+  --ui-text-inverted: var(--midnight);
+
+  --ui-bg: var(--midnight);
+  --ui-bg-muted: color-mix(in srgb, #fafafa 4%, var(--midnight));
+  --ui-bg-elevated: color-mix(in srgb, #fafafa 8%, var(--midnight));
+  --ui-bg-accented: color-mix(in srgb, #fafafa 14%, var(--midnight));
+  --ui-bg-inverted: #fafafa;
+
+  --ui-border: color-mix(in srgb, #a39fdc 20%, var(--midnight));
+  --ui-border-muted: var(--ui-border);
+  --ui-border-accented: color-mix(in srgb, #a39fdc 35%, var(--midnight));
 }

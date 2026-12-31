@@ -35,11 +35,11 @@ That's all. The consent banner shows up, and `useCookiebot()` uses the same opti
 
 ### Block scripts before consent
 
-By default, Cookiebot only blocks the scripts that you mark yourself. Set `blockingMode: "auto"` to also block the scripts that Cookiebot found in a scan of your website. Read more about [prior consent](https://vue-nuxt-cookiebot.netlify.app/vue/prior-consent).
+By default, Cookiebot only blocks the scripts that you mark yourself. Set `blockingMode: "auto"` to also block the scripts that Cookiebot found in a scan of your website. Read more about [prior consent](https://cookiebot.ambitiondev.io/vue/prior-consent).
 
 ### Language
 
-By default, Cookiebot uses the language of the visitor's browser. Set `culture: "page"` to use the `lang` of your `<html>` tag instead. The banner and declaration change with it. Make sure that your `lang` is right first. Read more about [languages](https://vue-nuxt-cookiebot.netlify.app/vue/i18n).
+By default, Cookiebot uses the language of the visitor's browser. Set `culture: "page"` to use the `lang` of your `<html>` tag instead. The banner and declaration change with it. Make sure that your `lang` is right first. Read more about [languages](https://cookiebot.ambitiondev.io/vue/i18n).
 
 ### Cookie declaration
 
@@ -97,7 +97,7 @@ onMounted(() => {
 
 ## Documentation
 
-Read about all options and methods in the [documentation](https://vue-nuxt-cookiebot.netlify.app/vue/installation).
+Read about all options and methods in the [documentation](https://cookiebot.ambitiondev.io/vue/installation).
 
 ## License
 

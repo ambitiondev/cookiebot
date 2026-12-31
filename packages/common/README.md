@@ -11,7 +11,7 @@ You normally don't install this package yourself. It is a dependency of:
 
 ## Documentation
 
-Read the full documentation at [vue-nuxt-cookiebot.netlify.app](https://vue-nuxt-cookiebot.netlify.app).
+Read the full documentation at [cookiebot.ambitiondev.io](https://cookiebot.ambitiondev.io).
 
 ## License
 

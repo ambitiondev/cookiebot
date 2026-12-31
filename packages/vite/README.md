@@ -37,15 +37,15 @@ Do you use Nuxt, Next.js or TanStack Start? Then you don't need this plugin. Use
 
 ### Block scripts before consent
 
-By default, Cookiebot only blocks the scripts that you mark yourself. Set `blockingMode: "auto"` to also block the scripts that Cookiebot found in a scan of your website. Read more about [prior consent](https://vue-nuxt-cookiebot.netlify.app/vite/prior-consent).
+By default, Cookiebot only blocks the scripts that you mark yourself. Set `blockingMode: "auto"` to also block the scripts that Cookiebot found in a scan of your website. Read more about [prior consent](https://cookiebot.ambitiondev.io/vite/prior-consent).
 
 ### Language
 
-By default, Cookiebot uses the language of the visitor's browser. Set `culture: "page"` to use the `lang` of your `<html>` tag instead. Make sure that your `lang` is right first. Read more about [languages](https://vue-nuxt-cookiebot.netlify.app/vite/i18n).
+By default, Cookiebot uses the language of the visitor's browser. Set `culture: "page"` to use the `lang` of your `<html>` tag instead. Make sure that your `lang` is right first. Read more about [languages](https://cookiebot.ambitiondev.io/vite/i18n).
 
 ## Documentation
 
-Read about all options in the [documentation](https://vue-nuxt-cookiebot.netlify.app/vite/installation).
+Read about all options in the [documentation](https://cookiebot.ambitiondev.io/vite/installation).
 
 ## License
 

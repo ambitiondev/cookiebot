@@ -15,7 +15,7 @@ import {
  * You don't need this if you use Vite. Use `@ambitiondev/vite-cookiebot` then,
  * which shows the banner itself and can also block the scripts in your HTML.
  *
- * @see https://vue-nuxt-cookiebot.netlify.app/vue/installation
+ * @see https://cookiebot.ambitiondev.io/vue/installation
  *
  * @example
  * ```ts
