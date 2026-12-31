@@ -1,7 +1,4 @@
-/*
- * The colors of ambitiondev.io. "Success" is the color of tips, "info" of notes. The dark mode
- * uses the colors of the dark sections of that website.
- */
+/* "Success" is the color of tips, "info" of notes */
 :root {
   /* Electric Blue */
   --ui-primary: #1a56f5;
