@@ -15,7 +15,7 @@
     "lint": "pnpm -r run lint",
     "test": "pnpm -r run test",
     "test:coverage": "pnpm -r run test:coverage",
-    "typecheck": "pnpm --filter @ambitiondev/cookiebot-common run build && pnpm --filter @ambitiondev/nuxt-cookiebot exec nuxt-module-build prepare && pnpm -r run typecheck",
+    "typecheck": "pnpm --filter \"vite-cookiebot-sandboxes^...\" run build && pnpm --filter @ambitiondev/nuxt-cookiebot exec nuxt-module-build prepare && pnpm -r run typecheck",
     "verify:package": "node .github/scripts/verify-package.mjs",
     "prepare": "lefthook install"
   },
@@ -33,5 +33,8 @@
     "typescript-eslint": "^8.65.0",
     "vitest": "^4.1.10"
   },
-  "packageManager": "pnpm@11.18.0"
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": "24.x"
+  }
 }

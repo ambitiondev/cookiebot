@@ -2,7 +2,7 @@
 import { defineNuxtPlugin } from "#app";
 
 // Cookiebot common imports
-import { runCookiebotScripts } from "@ambitiondev/cookiebot-common";
+import { watchPage } from "@ambitiondev/cookiebot-common";
 
 // Module imports
 import { autoConsentBanner } from "#cookiebot-options";
@@ -10,18 +10,18 @@ import { autoConsentBanner } from "#cookiebot-options";
 // utils
 import { useBannerScript } from "./banner-script";
 import { getOptions } from "./options";
+import { addPageCulture } from "./page-culture";
 import { addScriptKeys } from "./script-keys";
 
+/** Shows the consent banner, and keeps it up to date when the page changes */
 export default defineNuxtPlugin(async (nuxtApp) => {
   addScriptKeys();
+  addPageCulture();
 
   if (autoConsentBanner) {
     // Adds the script to the server HTML, so it loads as early as possible
     useBannerScript(() => getOptions(nuxtApp), "server");
   }
 
-  nuxtApp.hook("page:finish", () => {
-    // Wait until Nuxt has added the scripts of the new page
-    setTimeout(runCookiebotScripts);
-  });
+  watchPage();
 });

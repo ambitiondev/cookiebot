@@ -45,6 +45,10 @@ onMounted(() => {
 </template>
 ```
 
+### Language
+
+Cookiebot uses the locale of `@nuxtjs/i18n`, or the language of the visitor's browser without that module. Set `culture: "page"` to use the `lang` of your `<html>` tag instead. The banner and declaration change with it. Make sure that your `lang` is right first. Read more about [languages](https://vue-nuxt-cookiebot.netlify.app/nuxt/i18n).
+
 ## Documentation
 
 Read about all options and methods in the [documentation][docs-href].

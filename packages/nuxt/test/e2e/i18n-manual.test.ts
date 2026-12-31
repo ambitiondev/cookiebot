@@ -64,6 +64,24 @@ describe("i18n with a banner from the composable", async () => {
     });
   });
 
+  test("gives a banner that's already there the culture of the composable", async () => {
+    const { page } = await openPage("/manual");
+    const script = page.locator(BANNER_SCRIPT);
+
+    expect(await script.getAttribute("data-culture")).toBe("en");
+    await page.getByTestId("manual-culture").click();
+    await page.waitForURL("**/manual-culture");
+    await page.waitForTimeout(500);
+    expect(await script.getAttribute("data-culture")).toBe("de");
+
+    // Another page without its own culture leaves the banner alone
+    await page.getByTestId("other").click();
+    await page.getByTestId("other-page").waitFor();
+    await switchLocale(page, "nl");
+    expect(await script.getAttribute("data-culture")).toBe("de");
+    await expectSingleBanner(page);
+  });
+
   test("follows the ref of the last page instead of the locale", async () => {
     const { page } = await openPage("/manual");
     const script = page.locator(BANNER_SCRIPT);

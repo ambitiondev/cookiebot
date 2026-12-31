@@ -36,27 +36,29 @@
 
 <style scoped>
 .logo-outer {
-  fill: #9ed5c9;
+  fill: #aec6f6;
 }
 .logo-inner {
-  fill: #b4c2d0;
+  fill: #b2aef5;
 }
 .logo-outer-line {
-  fill: #2c6b61;
+  fill: #1a56f5;
 }
 .logo-inner-line {
-  fill: #35495e;
+  fill: #6b54d5;
 }
 
 .dark .logo-outer {
-  fill: #3f756d;
+  fill: #4f7ad6;
 }
 .dark .logo-inner {
-  fill: #345552;
+  fill: #6f6bb8;
 }
-.dark .logo-outer-line,
+.dark .logo-outer-line {
+  fill: #8fb4ff;
+}
 .dark .logo-inner-line {
-  fill: #71d5c3;
+  fill: #bcb5ff;
 }
 
 .logo-text {

@@ -14,6 +14,7 @@ import type { ICookiebotPluginOptions } from "@ambitiondev/cookiebot-common";
 // Package
 import { name, version } from "../package.json";
 
+/** Options that work with and without the runtime config */
 type ModuleOptionsBase = Omit<ICookiebotPluginOptions, "cookiebotId"> & {
   /**
    * Configure if the consent banner should be shown automatically. Defaults to `true`.
@@ -24,6 +25,7 @@ type ModuleOptionsBase = Omit<ICookiebotPluginOptions, "cookiebotId"> & {
   autoConsentBanner: boolean;
 };
 
+/** The Cookiebot ID comes from `runtimeConfig.public.cookiebotId` */
 type ModuleOptionsWithRuntimeConfig = ModuleOptionsBase & {
   /**
    * Configure if the module should use Nuxt's runtime config.
@@ -31,6 +33,7 @@ type ModuleOptionsWithRuntimeConfig = ModuleOptionsBase & {
   useRuntimeConfig: true;
 };
 
+/** The Cookiebot ID is in the options themselves */
 type ModuleOptionsWithoutRuntimeConfig = ModuleOptionsBase & {
   /**
    * Configure if the module should use Nuxt's runtime config. Defaults to `false`.
@@ -42,10 +45,12 @@ type ModuleOptionsWithoutRuntimeConfig = ModuleOptionsBase & {
   cookiebotId: string;
 };
 
+/** Options for `cookiebot` in your Nuxt config */
 export type ModuleOptions =
   | ModuleOptionsWithRuntimeConfig
   | ModuleOptionsWithoutRuntimeConfig;
 
+/** The options with their defaults, as the app gets them */
 export type ResolvedModuleOptions = ModuleOptionsBase & {
   /**
    * The Cookiebot ID from the module options. Empty when the runtime config is used.
@@ -54,6 +59,19 @@ export type ResolvedModuleOptions = ModuleOptionsBase & {
   useRuntimeConfig?: boolean;
 };
 
+/**
+ * Nuxt module that shows the consent banner and adds `useCookiebot()`.
+ *
+ * @see https://vue-nuxt-cookiebot.netlify.app/nuxt/installation
+ *
+ * @example
+ * ```ts
+ * export default defineNuxtConfig({
+ *   modules: ["@ambitiondev/nuxt-cookiebot"],
+ *   cookiebot: { cookiebotId: "YOUR_COOKIEBOT_ID" },
+ * });
+ * ```
+ */
 export default defineNuxtModule<ModuleOptions>({
   meta: {
     name,
@@ -82,6 +100,7 @@ export default defineNuxtModule<ModuleOptions>({
       version: ">=9.0.0 || >=10.0.0",
     },
   },
+  /** Adds the plugins and `useCookiebot()` to the app, with your options */
   async setup(options, nuxt) {
     const { resolve } = createResolver(import.meta.url);
     const runtimeDir = await resolve("./runtime");

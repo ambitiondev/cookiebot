@@ -6,6 +6,8 @@ You normally don't install this package yourself. It is a dependency of:
 
 - [`@ambitiondev/vue-cookiebot`](https://www.npmjs.com/package/@ambitiondev/vue-cookiebot) for Vue 3 applications
 - [`@ambitiondev/nuxt-cookiebot`](https://www.npmjs.com/package/@ambitiondev/nuxt-cookiebot) for Nuxt applications
+- [`@ambitiondev/react-cookiebot`](https://www.npmjs.com/package/@ambitiondev/react-cookiebot) for React, Next.js and TanStack Start applications
+- [`@ambitiondev/vite-cookiebot`](https://www.npmjs.com/package/@ambitiondev/vite-cookiebot) for applications with Vite
 
 ## Documentation
 

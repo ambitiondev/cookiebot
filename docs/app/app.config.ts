@@ -4,4 +4,16 @@ export default defineAppConfig({
     branch: "main",
     rootDir: "docs",
   },
+  ui: {
+    colors: {
+      // Only for the images on social media, see app.css for the pages
+      primary: "indigo",
+    },
+    prose: {
+      codeIcon: {
+        react: "i-simple-icons-react",
+        vite: "i-simple-icons-vite",
+      },
+    },
+  },
 });

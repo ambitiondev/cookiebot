@@ -1,0 +1,71 @@
+{
+  "name": "@ambitiondev/react-cookiebot",
+  "version": "4.0.2",
+  "description": "Components and hook for Cookiebot in React, Next.js and TanStack Start applications",
+  "keywords": [
+    "cookiebot",
+    "react",
+    "nextjs",
+    "tanstack-start",
+    "ambitiondev"
+  ],
+  "homepage": "https://vue-nuxt-cookiebot.netlify.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ambitiondev/cookiebot",
+    "directory": "packages/react"
+  },
+  "author": {
+    "email": "info@ambitiondev.io",
+    "name": "Berrie Nachtweh",
+    "url": "https://ambitiondev.io"
+  },
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "--- 🧪 Testing ---": "",
+    "test": "vitest",
+    "test:coverage": "vitest run --c vitest.config.run.ts",
+    "--- 🎗️ Lint ---": "",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "--- 🤓 Developer Tools ---": "",
+    "build": "tsc -p tsconfig.build.json && node scripts/inline-share-page.mjs",
+    "dev:prepare": "pnpm --filter @ambitiondev/cookiebot-common run build && pnpm run build",
+    "dev:next": "pnpm run dev:prepare && next dev sandboxes/next",
+    "dev:start": "pnpm run dev:prepare && vite dev sandboxes/start"
+  },
+  "dependencies": {
+    "@ambitiondev/cookiebot-common": "workspace:*"
+  },
+  "devDependencies": {
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "next": "^16.5.3",
+    "playwright-core": "^1.61.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.1.5"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  }
+}

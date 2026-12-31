@@ -11,5 +11,8 @@ const switchLocalePath = useSwitchLocalePath();
     <NuxtLink data-testid="manual-ref" :to="localePath('/manual-ref')"
       >Ref</NuxtLink
     >
+    <NuxtLink data-testid="manual-culture" :to="localePath('/manual-culture')"
+      >Culture</NuxtLink
+    >
   </nav>
 </template>

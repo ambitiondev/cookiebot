@@ -1,0 +1,17 @@
+/* Electric Blue. "Success" is the color of tips. */
+:root {
+  --ui-primary: #1a56f5;
+  --ui-success: #1a56f5;
+  --ui-color-success-600: #1a56f5;
+  /* The yellow of Nuxt UI is too light to read */
+  --ui-warning: #894b00;
+  --ui-color-warning-600: #894b00;
+}
+
+/* Periwinkle */
+.dark {
+  --ui-primary: #908cca;
+  --ui-success: #908cca;
+  --ui-color-success-300: #908cca;
+  --ui-warning: var(--ui-color-warning-400);
+}

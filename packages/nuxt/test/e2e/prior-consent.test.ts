@@ -56,6 +56,16 @@ describe("prior consent with automatic blocking", async () => {
     );
   });
 
+  test("runs a script that appears without a page change", async () => {
+    const page = await openTrackedPage("/about");
+
+    await page.evaluate(() => window.__answer(true));
+    await page.getByRole("button", { name: "Show map" }).click();
+    expect(
+      (await getRanScripts(page)).filter((name) => name === "map"),
+    ).toHaveLength(1);
+  });
+
   test("keeps the other scripts blocked after declining", async () => {
     const page = await openTrackedPage("/");
 

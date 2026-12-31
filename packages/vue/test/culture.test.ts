@@ -11,7 +11,7 @@ type Settings = Parameters<typeof useCookiebot>[0];
 const getBanner = () => document.getElementById("AppCookiebotConsentBanner");
 
 /** Mount a component that uses Cookiebot, and return the composable */
-function setup(settings: Settings) {
+function setup(settings: Settings, culture?: string) {
   let cookiebot!: ReturnType<typeof useCookiebot>;
 
   const wrapper = mount(
@@ -23,7 +23,7 @@ function setup(settings: Settings) {
     }),
     {
       attachTo: document.body,
-      global: { plugins: [[cookieBot, { cookiebotId: "test-id" }]] },
+      global: { plugins: [[cookieBot, { cookiebotId: "test-id", culture }]] },
     },
   );
 
@@ -72,7 +72,7 @@ describe("culture of the consent banner", () => {
     { banner: "its own banner", html: "" },
     {
       banner: "the banner of the Vite plugin",
-      html: '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-vite></script>',
+      html: '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-html></script>',
     },
   ])("follows the ref of the last page with $banner", async ({ html }) => {
     vi.spyOn(console, "warn").mockImplementation(() => false);
@@ -120,12 +120,14 @@ describe("culture of the consent banner", () => {
     expect(getBanner()?.dataset.culture).toBe("nl");
   });
 
-  test("keeps a culture that isn't a ref", async () => {
-    const { cookiebot } = setup({ culture: "de" });
+  test("changes to a culture that isn't a ref, also when it's already there", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => false);
 
-    await cookiebot.consentBanner();
-
-    expect(getBanner()?.dataset.culture).toBe("de");
+    for (const culture of ["de", "nl", undefined]) {
+      await setup({ culture }).cookiebot.consentBanner();
+      // Without its own culture, a component leaves the banner alone
+      expect(getBanner()?.dataset.culture).toBe(culture ?? "nl");
+    }
   });
 
   test("uses the current culture after a reset and keeps following", async () => {
@@ -166,7 +168,7 @@ describe("culture of the consent banner", () => {
 
   test("applies a ref to the banner of the Vite plugin and follows it", async () => {
     document.head.innerHTML =
-      '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-vite data-cbid="vite-id"></script>';
+      '<script type="text/plain" id="AppCookiebotConsentBanner" src="https://consent.cookiebot.com/uc.js" data-cookiebot-html data-cbid="vite-id"></script>';
 
     const culture = ref("nl");
     const { cookiebot } = setup({ culture });
@@ -194,4 +196,61 @@ test("a cookie declaration uses the culture of the moment it's added", async () 
   await cookiebot.cookieDeclaration(element);
 
   expect(element.querySelector("script")?.dataset.culture).toBe("nl");
+});
+
+describe("culture of the page", () => {
+  const setLanguage = async (language: string) => {
+    document.documentElement.lang = language;
+    await nextTick();
+  };
+
+  afterEach(() => setLanguage(""));
+
+  test("is followed by the banner and the declaration", async () => {
+    await setLanguage("nl-NL");
+
+    const { cookiebot } = setup({ culture: "page" });
+    const element = document.body.appendChild(document.createElement("div"));
+    const getCultures = () => [
+      getBanner()?.dataset.culture,
+      element.querySelector("script")?.dataset.culture,
+    ];
+
+    await cookiebot.consentBanner();
+    await cookiebot.cookieDeclaration(element);
+    expect(getCultures()).toEqual(["nl", "nl"]);
+
+    await setLanguage("de-DE");
+    expect(getCultures()).toEqual(["de", "de"]);
+  });
+
+  test("is followed again when a ref becomes empty", async () => {
+    await setLanguage("nl");
+
+    const culture = ref<string | undefined>("es");
+
+    await setup({ culture }, "page").cookiebot.consentBanner();
+    expect(getBanner()?.dataset.culture).toBe("es");
+
+    culture.value = undefined;
+    await nextTick();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+    await setLanguage("fr");
+    expect(getBanner()?.dataset.culture).toBe("fr");
+  });
+
+  test("is followed instead of a ref from before", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => false);
+    await setLanguage("nl");
+
+    const culture = ref("en");
+
+    await setup({ culture }).cookiebot.consentBanner();
+    await setup({ culture: "page" }).cookiebot.consentBanner();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+
+    culture.value = "fr";
+    await nextTick();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+  });
 });

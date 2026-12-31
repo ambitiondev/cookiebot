@@ -9,8 +9,20 @@ useHead({
     },
   ],
 });
+
+const isOpen = ref(false);
 </script>
 
 <template>
-  <h1>About</h1>
+  <div>
+    <h1>About</h1>
+    <button @click="isOpen = true">Show map</button>
+    <component
+      :is="'script'"
+      v-if="isOpen"
+      type="text/plain"
+      data-cookieconsent="marketing"
+      src="https://tracker.test/map.js"
+    />
+  </div>
 </template>

@@ -1,7 +1,13 @@
-import type { ICookiebotOptions, ICookiebotPluginOptions } from "./types.js";
+import {
+  getPageCulture,
+  PAGE_CULTURE,
+  PAGE_CULTURE_ATTRIBUTE,
+} from "./page-culture.js";
+import type { ICookiebotOptions, ICookiebotScriptOptions } from "./types.js";
 
 type Attributes = Record<string, string>;
 
+/** Cookiebot only has a value to turn Google Consent Mode off, or to turn it on */
 function normalizeConsentMode(consentmode?: ICookiebotOptions["consentmode"]) {
   if (consentmode === false || consentmode === "disabled") {
     return "disabled";
@@ -10,16 +16,24 @@ function normalizeConsentMode(consentmode?: ICookiebotOptions["consentmode"]) {
   return consentmode === true ? "true" : undefined;
 }
 
-/** The attributes that the consent banner and the cookie declaration share */
+/**
+ * Get the attributes that the consent banner and the cookie declaration share.
+ *
+ * @param options - Options of Cookiebot, where empty ones are left out
+ * @returns The attributes for the script tag, by name
+ */
 export function getOptionAttributes(
-  options: Partial<ICookiebotOptions>,
+  options: ICookiebotScriptOptions,
 ): Attributes {
+  const usesPage = options.culture === PAGE_CULTURE;
   const attributes = {
     "data-type": options.type,
     "data-level": options.level,
-    "data-culture": options.culture,
+    "data-culture": usesPage ? getPageCulture() : options.culture,
+    [PAGE_CULTURE_ATTRIBUTE]: usesPage ? "true" : undefined,
     "data-blockingmode": options.blockingMode,
     "data-consentmode": normalizeConsentMode(options.consentmode),
+    nonce: options.nonce,
   };
 
   return Object.fromEntries(
@@ -29,8 +43,14 @@ export function getOptionAttributes(
   );
 }
 
+/**
+ * Get the attributes for the script tag of the consent banner, without its `src`.
+ *
+ * @param options - Options of Cookiebot, with the Cookiebot ID
+ * @returns The attributes for the script tag, by name
+ */
 export function getBannerAttributes(
-  options: Partial<ICookiebotPluginOptions>,
+  options: ICookiebotScriptOptions,
 ): Attributes {
   return {
     "data-cbid": options.cookiebotId ?? "",
