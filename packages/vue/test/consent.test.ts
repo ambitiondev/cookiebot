@@ -2,7 +2,13 @@
 
 import { mount } from "@vue/test-utils";
 import { expect, test, vi } from "vitest";
-import { createSSRApp, defineComponent, h, nextTick } from "vue";
+import {
+  createSSRApp,
+  defineComponent,
+  effectScope,
+  h,
+  nextTick,
+} from "vue";
 import { renderToString } from "vue/server-renderer";
 
 import { useCookiebotConsent } from "../src";
@@ -62,4 +68,22 @@ test("hydrates without warnings when the visitor has already answered", async ()
   expect(container.textContent).toBe("true true");
   expect(warn).not.toHaveBeenCalled();
   app.unmount();
+});
+
+test("works outside a component, until its scope is stopped", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const scope = effectScope();
+
+  await answer(true);
+
+  const consent = scope.run(useCookiebotConsent);
+
+  expect(consent?.value.statistics).toBe(true);
+  await answer(false);
+  expect(consent?.value.statistics).toBe(false);
+
+  scope.stop();
+  await answer(true);
+  expect(consent?.value.statistics).toBe(false);
+  expect(warn).not.toHaveBeenCalled();
 });

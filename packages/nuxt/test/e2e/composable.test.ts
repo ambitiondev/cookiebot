@@ -135,7 +135,7 @@ describe("composable", async () => {
   test("follows the consent of the visitor", async () => {
     expect(await (await fetch("/consent")).text()).toContain("false false");
 
-    const { page, errors } = await openPage("/consent");
+    const { page, errors, logs } = await openPage("/consent");
     const answer = async (statistics: boolean) => {
       await page.evaluate((statistics) => {
         window.Cookiebot = {
@@ -152,6 +152,7 @@ describe("composable", async () => {
 
     await answer(true);
     await answer(false);
+    expect(logs).toContain("Plugin starts analytics");
     expect(errors).toEqual([]);
   });
 

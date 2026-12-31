@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 type Consent = typeof import("../src/consent");
 
-const none = {
+const necessaryOnly = {
   necessary: true,
   preferences: false,
   statistics: false,
@@ -16,14 +16,19 @@ const setCookiebot = (state: object) => {
     hasResponse: false,
     consented: false,
     declined: false,
-    consent: { ...none, method: null, stamp: "0" },
+    consent: { ...necessaryOnly, method: null, stamp: "0" },
     ...state,
   } as typeof window.Cookiebot;
 };
 const accepted = {
   hasResponse: true,
   consented: true,
-  consent: { ...none, statistics: true, method: "explicit", stamp: "abc" },
+  consent: {
+    ...necessaryOnly,
+    statistics: true,
+    method: "explicit",
+    stamp: "abc",
+  },
 };
 
 beforeEach(async () => {
@@ -33,10 +38,10 @@ beforeEach(async () => {
 });
 
 describe("getConsent", () => {
-  test("allows nothing without Cookiebot or an answer", () => {
-    expect(consent.getConsent()).toBe(consent.NO_CONSENT);
+  test("allows only necessary cookies until there is an answer", () => {
+    expect(consent.getConsent()).toBe(consent.CONSENT);
     setCookiebot({});
-    expect(consent.getConsent()).toBe(consent.NO_CONSENT);
+    expect(consent.getConsent()).toBe(consent.CONSENT);
   });
 
   test("returns the answer, and the same object until it changes", () => {
@@ -44,12 +49,19 @@ describe("getConsent", () => {
 
     const answer = consent.getConsent();
 
-    expect(answer).toEqual({ ...none, statistics: true, hasResponse: true });
+    expect(answer).toEqual({
+      ...necessaryOnly,
+      statistics: true,
+      hasResponse: true,
+    });
     setCookiebot(accepted);
     expect(consent.getConsent()).toBe(answer);
 
     setCookiebot({ hasResponse: true, declined: true });
-    expect(consent.getConsent()).toEqual({ ...none, hasResponse: true });
+    expect(consent.getConsent()).toEqual({
+      ...necessaryOnly,
+      hasResponse: true,
+    });
   });
 
   test.each([
@@ -60,7 +72,7 @@ describe("getConsent", () => {
     expect(consent.getConsent().hasResponse).toBe(true);
   });
 
-  test("keeps the answer while Cookiebot loads again", () => {
+  test("keeps the answer after destroying the banner, until Cookiebot asks again", () => {
     setCookiebot(accepted);
 
     const answer = consent.getConsent();
@@ -68,18 +80,21 @@ describe("getConsent", () => {
     window.Cookiebot = undefined;
     expect(consent.getConsent()).toBe(answer);
     setCookiebot({});
-    expect(consent.getConsent()).toBe(answer);
+    expect(consent.getConsent()).toEqual(consent.CONSENT);
   });
 });
 
-test("watchConsent calls the function until it's stopped", () => {
-  const callback = vi.fn();
-  const stop = consent.watchConsent(callback);
+test.each(["CookiebotOnConsentReady", "CookiebotOnDialogDisplay"])(
+  "watchConsent calls the function on %s until it's stopped",
+  (name) => {
+    const callback = vi.fn();
+    const stop = consent.watchConsent(callback);
 
-  window.dispatchEvent(new Event("CookiebotOnConsentReady"));
-  expect(callback).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event(name));
+    expect(callback).toHaveBeenCalledTimes(1);
 
-  stop();
-  window.dispatchEvent(new Event("CookiebotOnConsentReady"));
-  expect(callback).toHaveBeenCalledTimes(1);
-});
+    stop();
+    window.dispatchEvent(new Event(name));
+    expect(callback).toHaveBeenCalledTimes(1);
+  },
+);

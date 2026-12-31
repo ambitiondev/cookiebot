@@ -1,14 +1,14 @@
 "use client";
 
 import {
+  CONSENT,
   getConsent,
-  NO_CONSENT,
   watchConsent,
   type ICookiebotConsent,
 } from "@ambitiondev/cookiebot-common";
 import { useSyncExternalStore } from "react";
 
-const getServerConsent = () => NO_CONSENT;
+const getServerConsent = () => CONSENT;
 
 /**
  * Hook to read what the visitor allows. The component renders again when that

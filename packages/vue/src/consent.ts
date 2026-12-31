@@ -1,15 +1,22 @@
 import {
+  CONSENT,
   getConsent,
-  NO_CONSENT,
   watchConsent,
   type ICookiebotConsent,
 } from "@ambitiondev/cookiebot-common";
-import { onMounted, onUnmounted, shallowRef, type ShallowRef } from "vue";
+import {
+  getCurrentInstance,
+  getCurrentScope,
+  onMounted,
+  onScopeDispose,
+  shallowRef,
+  type ShallowRef,
+} from "vue";
 
 /**
- * Composable to read what the visitor allows. Call it in the `setup` of a component.
- * The ref changes together with the consent. On the server, only necessary
- * cookies are allowed.
+ * Composable to read what the visitor allows. Call it in the `setup` of a
+ * component, or in a plugin. The ref changes together with the consent. On the
+ * server, only necessary cookies are allowed.
  *
  * @see https://cookiebot.ambitiondev.io/api/consent
  *
@@ -17,25 +24,33 @@ import { onMounted, onUnmounted, shallowRef, type ShallowRef } from "vue";
  * ```ts
  * const consent = useCookiebotConsent();
  *
- * watchEffect(() => {
- *   if (consent.value.statistics) startAnalytics();
- * });
+ * watch(
+ *   () => consent.value.statistics,
+ *   (isAllowed) => {
+ *     if (isAllowed) startAnalytics();
+ *   },
+ *   { immediate: true },
+ * );
  * ```
  */
 export function useCookiebotConsent(): Readonly<ShallowRef<ICookiebotConsent>> {
-  const consent = shallowRef(NO_CONSENT);
+  const consent = shallowRef<ICookiebotConsent>(CONSENT);
   let stop: (() => void) | undefined;
 
   function update() {
     consent.value = getConsent();
   }
 
-  // Not earlier, because the first render has to match the HTML of the server
-  onMounted(() => {
+  function start() {
     update();
     stop = watchConsent(update);
-  });
-  onUnmounted(() => stop?.());
+  }
+
+  // A component waits, because its first render has to match the HTML of the server
+  if (getCurrentInstance()) onMounted(start);
+  else if ("window" in globalThis) start();
+
+  if (getCurrentScope()) onScopeDispose(() => stop?.());
 
   return consent;
 }

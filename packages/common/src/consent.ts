@@ -9,58 +9,59 @@ export interface ICookiebotConsent extends Pick<
   hasResponse: boolean;
 }
 
-/** The consent on the server, and until the visitor has answered */
-export const NO_CONSENT: ICookiebotConsent = {
+/** The consent to start with: on the server, and until the visitor has answered */
+export const CONSENT = {
   necessary: true,
   preferences: false,
   statistics: false,
   marketing: false,
   hasResponse: false,
-};
+} as const satisfies ICookiebotConsent;
 
-let lastConsent = NO_CONSENT;
+/** When there can be a new answer, or the visitor has to answer again */
+const CONSENT_EVENTS = ["CookiebotOnConsentReady", "CookiebotOnDialogDisplay"];
+
+let lastConsent: ICookiebotConsent = CONSENT;
 
 /**
  * Get what the visitor allows. The object stays the same until that changes.
  *
- * It keeps the last answer while Cookiebot has none, because the consent is still
- * valid when the banner is opened again, destroyed or loaded again.
+ * It keeps the last answer when the banner is destroyed, because the consent is
+ * still valid then.
  */
 export function getConsent() {
   const cookiebot = window.Cookiebot;
 
-  // Opening the banner again only resets `hasResponse`, not the answer itself
-  if (
-    !cookiebot?.consent ||
-    !(cookiebot.hasResponse || cookiebot.consented || cookiebot.declined)
-  ) {
-    return lastConsent;
-  }
+  if (cookiebot?.consent) {
+    const { necessary, preferences, statistics, marketing } = cookiebot.consent;
+    const consent: ICookiebotConsent = {
+      necessary,
+      preferences,
+      statistics,
+      marketing,
+      // Opening the banner again only resets the first one, and keeps the answer
+      hasResponse:
+        cookiebot.hasResponse || cookiebot.consented || cookiebot.declined,
+    };
+    const isSame = JSON.stringify(consent) === JSON.stringify(lastConsent);
 
-  const { necessary, preferences, statistics, marketing } = cookiebot.consent;
-  const consent: ICookiebotConsent = {
-    necessary,
-    preferences,
-    statistics,
-    marketing,
-    hasResponse: true,
-  };
-
-  if (JSON.stringify(consent) !== JSON.stringify(lastConsent)) {
-    lastConsent = consent;
+    lastConsent = isSame ? lastConsent : consent;
   }
 
   return lastConsent;
 }
 
 /**
- * Call a function when the visitor answers or changes their consent, and when
- * Cookiebot has read the answer of an earlier visit.
+ * Call a function when the consent can have changed, also when Cookiebot has read
+ * the answer of an earlier visit.
  *
  * @returns A function to stop
  */
 export function watchConsent(callback: () => void) {
-  window.addEventListener("CookiebotOnConsentReady", callback);
+  CONSENT_EVENTS.forEach((name) => window.addEventListener(name, callback));
 
-  return () => window.removeEventListener("CookiebotOnConsentReady", callback);
+  return () =>
+    CONSENT_EVENTS.forEach((name) =>
+      window.removeEventListener(name, callback),
+    );
 }
