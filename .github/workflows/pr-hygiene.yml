@@ -17,8 +17,8 @@ concurrency:
 jobs:
   commitlint:
     name: Commitlint
-    # Dependabot writes its own commit messages
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    # Dependabot and Release Please write their own commit messages
+    if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 

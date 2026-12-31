@@ -24,6 +24,8 @@ jobs:
   # STAGE 1: Quality Gate
   lint:
     name: Lint
+    # The release pull request only changes versions and the changelog
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
 
     steps:
@@ -35,6 +37,7 @@ jobs:
 
   typecheck:
     name: Typecheck
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
 
     steps:
@@ -46,6 +49,7 @@ jobs:
 
   discover-test-packages:
     name: Discover test packages
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.discover.outputs.matrix }}
@@ -129,6 +133,7 @@ jobs:
   # Installs the packed packages in new apps, like a user would
   verify-package:
     name: Verify package
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
