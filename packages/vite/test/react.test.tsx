@@ -67,6 +67,20 @@ afterEach(() => {
 });
 
 describe("options from the Vite plugin", () => {
+  // The other tests leave a watcher behind, so this has to be the first one
+  test("let Cookiebot run the scripts of the next page", async () => {
+    const runScripts = vi.fn();
+
+    await setup();
+    window.Cookiebot = {
+      consented: true,
+      runScripts,
+    } as unknown as typeof window.Cookiebot;
+    expect(runScripts).not.toHaveBeenCalled();
+    render(<script type="text/plain" data-cookieconsent="marketing" />);
+    await vi.waitFor(() => expect(runScripts).toHaveBeenCalled());
+  });
+
   test("are used by the declaration", async () => {
     const { CookieDeclaration } = await setup();
     const { container } = render(<CookieDeclaration />);
@@ -124,18 +138,5 @@ describe("options from the Vite plugin", () => {
     expect(getBanner()?.dataset.culture).toBe("de");
     expect(document.querySelectorAll('script[src$="/uc.js"]')).toHaveLength(1);
     expect(warn).not.toHaveBeenCalled();
-  });
-
-  test("let Cookiebot run the scripts of the next page", async () => {
-    const runScripts = vi.fn();
-
-    await setup();
-    window.Cookiebot = {
-      consented: true,
-      runScripts,
-    } as unknown as typeof window.Cookiebot;
-    expect(runScripts).not.toHaveBeenCalled();
-    render(<script type="text/plain" data-cookieconsent="marketing" />);
-    await vi.waitFor(() => expect(runScripts).toHaveBeenCalled());
   });
 });

@@ -32,7 +32,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <nav>
+  <nav lang="en">
     <strong>Vue + Vite ({{ language }})</strong>
     <button type="button" @click="page = 'home'">Home</button>
     <button type="button" @click="page = 'cookies'">Cookies</button>

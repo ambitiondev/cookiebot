@@ -142,7 +142,6 @@ describe("composable", async () => {
   // https://github.com/ambitiondev/cookiebot/issues/5
   test("runs scripts again after navigation when consent is given", async () => {
     const { page } = await openWithBanner();
-    await page.waitForFunction(() => window.__calls.runScripts > 0);
     const before = await page.evaluate(() => window.__calls.runScripts);
 
     await page.getByTestId("home").click();

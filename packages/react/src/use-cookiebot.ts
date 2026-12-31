@@ -58,6 +58,10 @@ export function createComponentCookiebot(settings?: CookiebotSettings) {
     warn,
   });
 
+  /** The language of the app, for when this component has none of its own */
+  const getDefaultCulture = () =>
+    mergeOptions(getHtmlBannerOptions(), bannerOptions).culture;
+
   const methods: ICookiebotMethods<Target> = {
     async consentBanner() {
       cookiebot.addBanner();
@@ -85,8 +89,19 @@ export function createComponentCookiebot(settings?: CookiebotSettings) {
   return {
     /** Use the settings of the last render from now on */
     updateSettings(newSettings?: CookiebotSettings) {
+      const hadCulture = !!settings?.culture;
+
       settings = newSettings;
-      updateCulture(component, settings?.culture);
+
+      if (!settings?.culture) {
+        if (stopFollowingCulture(component)) {
+          updateBannerCulture(getDefaultCulture());
+        }
+      } else if (hadCulture) {
+        updateCulture(component, settings.culture);
+      } else if (isFollowed) {
+        followCulture(component, settings.culture);
+      }
     },
     /** Start when the component is on the page. Returns a function to stop again. */
     start() {
@@ -97,7 +112,7 @@ export function createComponentCookiebot(settings?: CookiebotSettings) {
       return () => {
         stopFollowingCulture(component);
 
-        const { culture } = mergeOptions(getHtmlBannerOptions(), bannerOptions);
+        const culture = getDefaultCulture();
 
         // The page doesn't have to change before the banner follows it again
         if (culture === PAGE_CULTURE) updateBannerCulture(culture);

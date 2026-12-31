@@ -5,7 +5,7 @@ import type { useScript } from "#imports";
 import {
   CONSENT_BANNER_URL,
   getBannerAttributes,
-  type ICookiebotOptions,
+  type ICookiebotScriptOptions,
 } from "@ambitiondev/cookiebot-common";
 
 type UseScriptInput = Exclude<Parameters<typeof useScript>[0], string>;
@@ -23,7 +23,7 @@ export type BuildConsentBannerScriptOptions = UseScriptInput & {
  */
 export const buildConsentBannerScriptOptions = (
   cookiebotId: string,
-  options: Partial<ICookiebotOptions> = {},
+  options: ICookiebotScriptOptions = {},
 ): BuildConsentBannerScriptOptions => ({
   src: CONSENT_BANNER_URL,
   ...getBannerAttributes({ ...options, cookiebotId }),

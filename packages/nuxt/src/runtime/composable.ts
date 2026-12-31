@@ -6,15 +6,13 @@ import {
   useNuxtApp,
   type MaybeRef,
 } from "#imports";
-import { isRef, warn, type ComputedRef } from "vue";
+import { warn, type ComputedRef } from "vue";
 
 // Cookiebot common imports
 import {
   addCookieDeclaration,
   clearCookiebot,
   createCookiebot,
-  PAGE_CULTURE,
-  runCookiebotScripts,
   type ICookiebotMethods,
 } from "@ambitiondev/cookiebot-common";
 
@@ -69,7 +67,7 @@ export function useCookiebot(
     return useBannerScript(
       () => getOptions(nuxtApp, settings),
       "manual",
-      isRef(settings?.culture) || settings?.culture === PAGE_CULTURE,
+      !!settings?.culture,
     );
   }
 
@@ -77,8 +75,6 @@ export function useCookiebot(
     culture,
     async consentBanner() {
       await nuxtApp.runWithContext(() => getBannerScript().load());
-
-      runCookiebotScripts();
     },
     async cookieDeclaration(target) {
       const element = unref(target);

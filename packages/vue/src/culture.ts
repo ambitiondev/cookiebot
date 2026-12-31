@@ -1,26 +1,15 @@
-import {
-  BANNER_ID,
-  PAGE_CULTURE,
-  setBannerCulture,
-} from "@ambitiondev/cookiebot-common";
-import { isRef, watch, type MaybeRef } from "vue";
+import { BANNER_ID, setBannerCulture } from "@ambitiondev/cookiebot-common";
+import { watch } from "vue";
 
 let stopFollowing: (() => void) | undefined;
 
 /**
- * Keep the consent banner in the language of the app. Only a ref and the language
- * of the page can change, so anything else is left alone. The last one is followed.
+ * Keep the consent banner in the language of a component, also when that's already
+ * on the page. The last component that calls this is followed.
  *
- * @param culture - Language like `nl`, `page`, or a ref with one of those
+ * @param getCulture - Gets the current language, like `nl` or `page`
  */
-export async function followCulture(culture: MaybeRef<string | undefined>) {
-  if (culture === PAGE_CULTURE) {
-    stopFollowing?.();
-    setBannerCulture(culture);
-  }
-
-  if (!isRef(culture)) return;
-
+export async function followCulture(getCulture: () => string | undefined) {
   // Vue stops a watcher when the component that made it is gone, but the banner
   // stays. After this, there's no component that Vue can link it to.
   await Promise.resolve();
@@ -30,9 +19,9 @@ export async function followCulture(culture: MaybeRef<string | undefined>) {
 
   stopFollowing?.();
   stopFollowing = watch(
-    culture,
-    (value) => {
-      if (value) setBannerCulture(value);
+    getCulture,
+    (culture) => {
+      if (culture) setBannerCulture(culture);
     },
     { immediate: true },
   );

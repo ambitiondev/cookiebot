@@ -21,7 +21,15 @@ export function updateBannerCulture(culture?: string) {
   if (culture && !owner) setBannerCulture(culture);
 }
 
-/** Stop following this component. Without a component, it stops for all of them. */
+/**
+ * Stop following this component. Without a component, it stops for all of them.
+ *
+ * @returns Whether the banner did follow this component
+ */
 export function stopFollowingCulture(component = owner) {
-  if (owner === component) owner = undefined;
+  if (!owner || owner !== component) return false;
+
+  owner = undefined;
+
+  return true;
 }

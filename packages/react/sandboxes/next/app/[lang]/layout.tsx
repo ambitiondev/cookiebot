@@ -22,7 +22,7 @@ export default async function Layout({ children, params }: LayoutProps) {
         />
       </head>
       <body>
-        <nav>
+        <nav lang="en">
           <strong>Next.js ({lang})</strong>
           <Link href={`/${lang}`}>Home</Link>
           <Link href={`/${lang}/cookies`}>Cookies</Link>

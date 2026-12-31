@@ -40,7 +40,7 @@ const fakeBanner = (consented: boolean, open: boolean) => `
 const fakeDeclaration = `
   document.currentScript.insertAdjacentHTML(
     "afterend",
-    '<p data-testid="declaration-content">Cookie declaration</p>',
+    '<div data-testid="declaration-content">Cookie declaration</div>',
   );
 `;
 

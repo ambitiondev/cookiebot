@@ -1,6 +1,6 @@
 # @ambitiondev/vue-cookiebot
 
-Add the Cookiebot consent banner and cookie declaration to your Vue 3 app.
+Add the Cookiebot consent banner and cookie declaration to your Vue app. It works with Vue 3.3 and later.
 
 ## Installation
 
@@ -29,7 +29,7 @@ export default defineConfig({
 That's all. The consent banner shows up, and `useCookiebot()` uses the same options in your components.
 
 > [!WARNING]
-> As of version 5, `@ambitiondev/vue-cookiebot/vite` is gone. Install `@ambitiondev/vite-cookiebot` and import `cookiebot` from there. The options are the same.
+> As of version 5, `@ambitiondev/vue-cookiebot/vite` is gone. Install `@ambitiondev/vite-cookiebot`, update this package to version 5 as well, and import `cookiebot` from the new package. The options are the same.
 
 ## Usage
 

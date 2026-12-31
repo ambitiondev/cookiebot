@@ -10,13 +10,10 @@ import { CONSENT_BANNER_URL } from "./urls.js";
 
 const FOLLOWING_BANNER = `script[src="${CONSENT_BANNER_URL}"][${PAGE_CULTURE_ATTRIBUTE}="true"]`;
 
-let isFollowing = false;
+let isWatching = false;
 
 /** Keep the banner and declaration with `culture: "page"` in that language */
 function followPageCulture() {
-  if (isFollowing || typeof document === "undefined") return;
-  isFollowing = true;
-
   /** Give the banner and declaration the language that the page has now */
   const update = () => {
     if (!getPageCulture()) return;
@@ -39,6 +36,9 @@ function followPageCulture() {
  * when the app starts. Calling it again does nothing.
  */
 export function watchPage() {
+  if (isWatching || typeof document === "undefined") return;
+  isWatching = true;
+
   runNewScripts();
   followPageCulture();
 }

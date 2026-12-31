@@ -19,7 +19,7 @@ function App() {
 
   return (
     <>
-      <nav>
+      <nav lang="en">
         <strong>React + Vite ({language})</strong>
         <button type="button" onClick={() => setPage("home")}>
           Home

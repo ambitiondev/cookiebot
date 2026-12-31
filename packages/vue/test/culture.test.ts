@@ -11,7 +11,7 @@ type Settings = Parameters<typeof useCookiebot>[0];
 const getBanner = () => document.getElementById("AppCookiebotConsentBanner");
 
 /** Mount a component that uses Cookiebot, and return the composable */
-function setup(settings: Settings) {
+function setup(settings: Settings, culture?: string) {
   let cookiebot!: ReturnType<typeof useCookiebot>;
 
   const wrapper = mount(
@@ -23,7 +23,7 @@ function setup(settings: Settings) {
     }),
     {
       attachTo: document.body,
-      global: { plugins: [[cookieBot, { cookiebotId: "test-id" }]] },
+      global: { plugins: [[cookieBot, { cookiebotId: "test-id", culture }]] },
     },
   );
 
@@ -120,12 +120,14 @@ describe("culture of the consent banner", () => {
     expect(getBanner()?.dataset.culture).toBe("nl");
   });
 
-  test("keeps a culture that isn't a ref", async () => {
-    const { cookiebot } = setup({ culture: "de" });
+  test("changes to a culture that isn't a ref, also when it's already there", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => false);
 
-    await cookiebot.consentBanner();
-
-    expect(getBanner()?.dataset.culture).toBe("de");
+    for (const culture of ["de", "nl", undefined]) {
+      await setup({ culture }).cookiebot.consentBanner();
+      // Without its own culture, a component leaves the banner alone
+      expect(getBanner()?.dataset.culture).toBe(culture ?? "nl");
+    }
   });
 
   test("uses the current culture after a reset and keeps following", async () => {
@@ -220,6 +222,21 @@ describe("culture of the page", () => {
 
     await setLanguage("de-DE");
     expect(getCultures()).toEqual(["de", "de"]);
+  });
+
+  test("is followed again when a ref becomes empty", async () => {
+    await setLanguage("nl");
+
+    const culture = ref<string | undefined>("es");
+
+    await setup({ culture }, "page").cookiebot.consentBanner();
+    expect(getBanner()?.dataset.culture).toBe("es");
+
+    culture.value = undefined;
+    await nextTick();
+    expect(getBanner()?.dataset.culture).toBe("nl");
+    await setLanguage("fr");
+    expect(getBanner()?.dataset.culture).toBe("fr");
   });
 
   test("is followed instead of a ref from before", async () => {

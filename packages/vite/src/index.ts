@@ -23,6 +23,8 @@ const NAME = "vite-cookiebot";
 export interface CookiebotVitePlugin {
   /** Name of the plugin, which Vite shows in errors */
   name: string;
+  /** Puts the plugin after the others */
+  enforce: "post";
   /** Warns when the Cookiebot ID is missing */
   configResolved: (config: {
     logger: { warn: (message: string) => void };
@@ -95,6 +97,9 @@ export function cookiebot(
 ): CookiebotVitePlugin {
   return {
     name: NAME,
+    // Plugins with the same `order` run in the order of the list, and the last
+    // one gets the top of the page. So this one has to come after them.
+    enforce: "post",
     configResolved({ logger }) {
       if (!options.cookiebotId) {
         logger.warn(
@@ -103,7 +108,6 @@ export function cookiebot(
       }
     },
     transformIndexHtml: {
-      // After all other plugins, so none of them can put a script before it
       order: "post",
       handler: (html, { bundle }) => ({
         html: ignoreAppScripts(html, (attributes) =>

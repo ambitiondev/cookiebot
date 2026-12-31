@@ -5,8 +5,7 @@ import {
   mergeOptions,
   watchPage,
   type ICookiebotMethods,
-  type ICookiebotOptions,
-  type ICookiebotPluginOptions,
+  type ICookiebotScriptOptions,
 } from "@ambitiondev/cookiebot-common";
 import { inject, unref, warn, type MaybeRef } from "vue";
 
@@ -15,7 +14,7 @@ import { followCulture, stopFollowingCulture } from "./culture.js";
 
 /** Options for `useCookiebot()`, which override those of the Vite plugin and `app.use()` */
 export interface CookiebotSettings
-  extends Omit<Partial<ICookiebotOptions>, "culture"> {
+  extends Omit<ICookiebotScriptOptions, "cookiebotId" | "culture"> {
   /**
    * The language of Cookiebot, like `nl`. The consent banner follows it when you
    * pass a ref, like the `locale` of vue-i18n. Use `page` to follow the language
@@ -44,7 +43,7 @@ export interface CookiebotSettings
 export function useCookiebot(
   settings?: CookiebotSettings,
 ): ICookiebotMethods<MaybeRef<HTMLElement | null>> {
-  const pluginOptions = inject<Partial<ICookiebotPluginOptions>>(
+  const pluginOptions = inject<ICookiebotScriptOptions>(
     "cookieBotOptions",
     {},
   );
@@ -72,7 +71,7 @@ export function useCookiebot(
   const methods: ReturnType<typeof useCookiebot> = {
     async consentBanner() {
       cookiebot.addBanner();
-      await followCulture(settings?.culture);
+      if (settings?.culture) await followCulture(() => getOptions().culture);
     },
     async cookieDeclaration(target) {
       cookiebot.addDeclaration(unref(target));

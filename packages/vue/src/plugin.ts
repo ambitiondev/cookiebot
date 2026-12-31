@@ -5,6 +5,7 @@ import { App } from "vue";
 import {
   watchPage,
   type ICookiebotPluginOptions,
+  type ICookiebotScriptOptions,
 } from "@ambitiondev/cookiebot-common";
 
 /**
@@ -23,7 +24,10 @@ import {
  */
 const cookieBot = {
   /** Called by `app.use()`, with your Cookiebot ID and other options */
-  install: (app: App, options: ICookiebotPluginOptions) => {
+  install: (
+    app: App,
+    options: ICookiebotPluginOptions & Pick<ICookiebotScriptOptions, "nonce">,
+  ) => {
     app.provide("cookieBotOptions", options || {});
     watchPage();
   },

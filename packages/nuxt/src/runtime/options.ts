@@ -2,7 +2,7 @@ import type { useNuxtApp } from "#imports";
 import { unref, type MaybeRef } from "vue";
 import {
   mergeOptions,
-  type ICookiebotOptions,
+  type ICookiebotScriptOptions,
 } from "@ambitiondev/cookiebot-common";
 
 import {
@@ -15,7 +15,7 @@ import {
 
 /** Options for `useCookiebot()`, which override those in your Nuxt config */
 export interface CookiebotSettings
-  extends Omit<Partial<ICookiebotOptions>, "culture"> {
+  extends Omit<ICookiebotScriptOptions, "cookiebotId" | "culture"> {
   /**
    * The language of Cookiebot, like `nl`, instead of the locale of i18n. The
    * consent banner follows it when you pass a ref. Use `page` to follow the

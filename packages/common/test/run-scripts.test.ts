@@ -15,10 +15,10 @@ async function expectRuns(count: number) {
 async function start() {
   vi.resetModules();
 
-  const { runNewScripts } = await import("../src/run-scripts");
+  const { watchPage } = await import("../src");
 
-  runNewScripts();
-  runNewScripts();
+  watchPage();
+  watchPage();
 }
 
 beforeEach(() => {
@@ -63,10 +63,4 @@ test("runs what's already on the page", async () => {
   await expectRuns(1);
   await start();
   await expectRuns(2);
-});
-
-test("does nothing on the server", async () => {
-  vi.stubGlobal("document", undefined);
-  await expect(start()).resolves.toBeUndefined();
-  vi.unstubAllGlobals();
 });

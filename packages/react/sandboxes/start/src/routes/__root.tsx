@@ -43,7 +43,7 @@ function RootLayout() {
         <HeadContent />
       </head>
       <body>
-        <nav>
+        <nav lang="en">
           <strong>TanStack Start ({language})</strong>
           <Link to="/">Home</Link>
           <Link to="/cookies">Cookies</Link>

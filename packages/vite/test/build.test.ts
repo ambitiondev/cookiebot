@@ -23,16 +23,19 @@ const options = {
   consentmode: false,
 } as const;
 
-// Adds a script to the top of the page, like analytics plugins do
+// Adds a script to the top of the page after most plugins, like analytics can do
 const otherPlugin: Plugin = {
   name: "other",
-  transformIndexHtml: () => [
-    {
-      tag: "script",
-      attrs: { src: "https://tracker.test/plugin.js" },
-      injectTo: "head-prepend",
-    },
-  ],
+  transformIndexHtml: {
+    order: "post",
+    handler: () => [
+      {
+        tag: "script",
+        attrs: { src: "https://tracker.test/plugin.js" },
+        injectTo: "head-prepend",
+      },
+    ],
+  },
 };
 
 const getConfig = (config: InlineConfig = {}): InlineConfig => ({

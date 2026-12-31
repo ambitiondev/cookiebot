@@ -44,7 +44,7 @@ export function CookieDeclaration({
   useEffect(() => {
     const { current } = element;
 
-    // Strict mode runs this twice, and Cookiebot can't stop loading the first one
+    // Wait for the options of a <ConsentBanner> that comes after this component
     const timeout = setTimeout(() => cookieDeclaration(current));
 
     return () => {

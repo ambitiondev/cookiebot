@@ -14,7 +14,6 @@ const hasBlocked = (node: Node) =>
     ? node.querySelector(BLOCKED) !== null
     : false);
 
-let isRunning = false;
 let timeout: ReturnType<typeof setTimeout> | undefined;
 
 /** Wait until the app has added everything */
@@ -30,9 +29,6 @@ function runLater() {
  * page. This works with every router, because it looks at the page itself.
  */
 export function runNewScripts() {
-  if (isRunning || typeof document === "undefined") return;
-  isRunning = true;
-
   // Cookiebot can be done before the app has added its first page
   if (hasBlocked(document)) runLater();
 

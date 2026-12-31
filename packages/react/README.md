@@ -1,6 +1,6 @@
 # @ambitiondev/react-cookiebot
 
-Add the Cookiebot consent banner and cookie declaration to your React app. It works with Next.js, TanStack Start and React without a framework.
+Add the Cookiebot consent banner and cookie declaration to your React app. It works with Next.js, TanStack Start and React without a framework, from React 18.
 
 ## Installation
 
@@ -9,6 +9,8 @@ npm install @ambitiondev/react-cookiebot
 ```
 
 ### Next.js and TanStack Start
+
+You need React 19 for this. In Next.js, it works with the App Router, not with the Pages Router.
 
 Add the banner at the top of the `<head>` in your root layout:
 

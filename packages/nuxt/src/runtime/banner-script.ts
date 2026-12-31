@@ -5,7 +5,7 @@ import {
   PAGE_CULTURE,
   PAGE_CULTURE_ATTRIBUTE,
   setBannerCulture,
-  type ICookiebotOptions,
+  type ICookiebotScriptOptions,
 } from "@ambitiondev/cookiebot-common";
 import { effectScope, onScopeDispose, watch, type EffectScope } from "vue";
 
@@ -37,24 +37,24 @@ function getBanner() {
 /**
  * Get the consent banner script. The plugin and all composables share the same
  * script, until it's destroyed. The options of the first one are used, except for
- * a culture that can change: there, the last one is used.
+ * the culture: there, the last composable with its own culture is used.
  *
  * @param getOptions - Gets the current options, because the culture can change
  * @param trigger - `server` puts the script in the HTML, `manual` waits for `load()`
- * @param canChangeCulture - Whether the banner has to follow the culture
+ * @param hasOwnCulture - Whether the banner has to follow this culture from now on
  * @returns The script, with methods to load and remove it
  */
 export function useBannerScript(
-  getOptions: () => Partial<ICookiebotOptions>,
+  getOptions: () => ICookiebotScriptOptions,
   trigger: "manual" | "server",
-  canChangeCulture = false,
+  hasOwnCulture = false,
 ): ReturnType<typeof useScript> {
   const banner = getBanner();
   // Cookiebot adds an ID to its own script tag. Without a key, the tag from
   // the server is no longer recognized after that and gets added twice.
   const key = `cookiebot-${banner.generation}`;
 
-  if (import.meta.client && (canChangeCulture || !banner.scope)) {
+  if (import.meta.client && (hasOwnCulture || !banner.scope)) {
     const head = injectHead();
 
     banner.scope?.stop();
@@ -85,7 +85,7 @@ export function useBannerScript(
           setBannerCulture(culture);
         },
         // The banner can already have another culture
-        { immediate: canChangeCulture },
+        { immediate: hasOwnCulture },
       );
     });
   }

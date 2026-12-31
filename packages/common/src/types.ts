@@ -23,7 +23,10 @@ export interface ICookiebotMethods<Target> {
    * @param target - Element that Cookiebot has to fill, or a ref to it
    */
   cookieDeclaration: (target: Target) => Promise<void>;
-  /** Remove the consent banner from the page. The visitor keeps their consent. */
+  /**
+   * Remove the consent banner from the page. The visitor keeps their consent.
+   * It doesn't close a banner that is open.
+   */
   destroyConsentBanner: () => Promise<void>;
   /**
    * Remove the cookie declaration from an element.
@@ -116,13 +119,14 @@ export interface ICookiebotOptions {
    */
   blockingMode: TCookiebotBlockingMode;
   /**
-   * Allows you to disable Google Consent Mode by passing a value of "disabled".
+   * Google Consent Mode. Cookiebot supports it by default. Pass `false` or
+   * `"disabled"` to turn it off.
    */
   consentmode: boolean | "disabled";
   /**
    * The language of Cookiebot, like `nl`. Use `page` to follow the language of
    * your page, which is the `lang` of your `<html>` tag. By default, Cookiebot
-   * uses the language of the browser.
+   * uses the language of the browser, or the locale of `@nuxtjs/i18n` in Nuxt.
    */
   culture: string;
   /**

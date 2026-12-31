@@ -224,6 +224,19 @@ describe("culture of the page", () => {
   });
 });
 
+test("the banner uses the culture of the app when a component has none anymore", async () => {
+  render(<ConsentBanner {...options} culture="en" />);
+  await wait();
+
+  const { rerender, result } = setup({ culture: "nl" });
+
+  await result.current.consentBanner();
+  for (const culture of ["nl", undefined, "de", "fr"]) {
+    rerender({ culture });
+    expect(getBanner()?.dataset.culture).toBe(culture ?? "en");
+  }
+});
+
 test("keeps following the culture after <Activity> has hidden the component", async () => {
   let methods!: ReturnType<typeof useCookiebot>;
 
@@ -306,20 +319,17 @@ describe("<ConsentBanner> without server-side rendering", () => {
     expect(getBanner()).toBeNull();
   });
 
-  test("loads the declaration once in strict mode", async () => {
-    const add = vi.spyOn(HTMLDivElement.prototype, "appendChild");
-
-    render(
+  test("loads the declaration once in strict mode, also before the banner", async () => {
+    const { container } = render(
       <StrictMode>
-        <ConsentBanner {...options} />
         <CookieDeclaration />
+        <ConsentBanner {...options} />
       </StrictMode>,
     );
+
     await wait();
-    expect(
-      add.mock.calls.filter(([node]) => node instanceof HTMLScriptElement),
-    ).toHaveLength(1);
-    add.mockRestore();
+    expect(container.querySelectorAll("script")).toHaveLength(1);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   test("shares its options with other components", async () => {
