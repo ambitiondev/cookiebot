@@ -79,6 +79,8 @@ export function useBannerScript(
                 "data-culture": usesPage ? getPageCulture() : culture,
                 [PAGE_CULTURE_ATTRIBUTE]: String(usesPage),
                 tagDuplicateStrategy: "merge",
+                // Puts it after the script itself, so this culture is used
+                tagPriority: "low",
               },
             ],
           });
@@ -94,14 +96,37 @@ export function useBannerScript(
     {
       ...buildConsentBannerScriptOptions(getCookiebotId(), getOptions()),
       key,
-      // Cookiebot can only block scripts that run after it. So it has to be the
-      // first tag, and the browser has to wait for it.
-      tagPriority: -1000,
+      // Cookiebot can only block scripts that run after it, so the browser has to
+      // wait for it
       async: false,
       defer: false,
     },
     { trigger },
   );
+}
+
+/**
+ * Put Cookiebot at the top of the `<head>`, because it can only block scripts that
+ * come after it. A `tagPriority` can't do that: a script with a lower number, or an
+ * async script before `critical`, would still be first.
+ */
+export function keepBannerFirst() {
+  injectHead().use({
+    key: "cookiebot-first",
+    hooks: {
+      "tags:afterResolve": ({
+        tags,
+      }: {
+        tags: { props: Record<string, unknown> }[];
+      }) => {
+        const index = tags.findIndex(
+          ({ props }) => props.src === CONSENT_BANNER_URL,
+        );
+
+        if (index > 0) tags.unshift(...tags.splice(index, 1));
+      },
+    },
+  });
 }
 
 /** Use a new script for the next banner, after this one is destroyed */

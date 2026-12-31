@@ -1,54 +1,70 @@
-name: Create release
+name: Release
 
+# Release Please keeps one release pull request up to date, with the next version
+# and the changelog. All packages share that version. Merging the pull request
+# creates the GitHub release and publishes every package to npm.
+#
+# Run this workflow by hand to publish a pre-release to the "next" tag of npm.
+#
+# npm only accepts this file name and environment, see the settings of the packages.
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       version:
+        description: Version of the pre-release, such as 5.1.0-0
         required: true
-        type: choice
-        description: Which version should be published?
-        options: [patch, minor, major, prepatch, preminor, premajor, prerelease]
-      tag:
-        required: true
-        type: choice
-        description: Which npm tag should this be published to?
-        options: [latest, next]
+        type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
+  release:
+    name: Release Please
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: release-please
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+
+    steps:
+      - name: Create or update the release
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+
   verify:
     name: Verify
+    needs: release
+    if: ${{ !cancelled() && (needs.release.outputs.created == 'true' || github.event_name == 'workflow_dispatch') }}
+    permissions:
+      contents: read
     uses: ./.github/workflows/analyse.yml
     secrets:
       COOKIEBOT_ID: ${{ secrets.COOKIEBOT_ID }}
 
-  create-release:
-    needs: [verify]
+  publish:
+    name: Publish
+    needs: verify
+    if: ${{ !cancelled() && needs.verify.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: Publish package
     permissions:
-      contents: write
+      contents: read
       id-token: write
-    steps:
-      - name: Generate Token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        id: app-token
-        with:
-          app-id: ${{ secrets.BOT_APP_ID }}
-          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
 
+    steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          token: ${{ steps.app-token.outputs.token }}
-          fetch-depth: 0
-
-      - name: Configure Git Identity
-        run: |
-          git config user.name "ambitiondev-release-bot[bot]"
-          git config user.email "ambitiondev-release-bot[bot]@users.noreply.github.com"
+          persist-credentials: false
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -57,65 +73,23 @@ jobs:
       - name: Install npm
         run: npm install -g npm@12.0.2
 
-      - name: Bump Root Changelog and Sync Packages
+      - name: Set the version of the pre-release
+        if: github.event_name == 'workflow_dispatch'
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ inputs.version }}
         run: |
-          PRERELEASE_FLAG=""
-          if [[ "${{ github.event.inputs.version }}" == pre* ]]; then PRERELEASE_FLAG="--prerelease"; fi
-
-          # Only run changelogen at root: this updates root version + root changelog.
-          pnpm exec changelogen --bump $PRERELEASE_FLAG --${{ github.event.inputs.version }}
-
-          VERSION="$(node -p "require('./package.json').version")"
-
-          # Sync the same version to all packages/* package.json files.
-          for file in packages/*/package.json; do
-            node -e "const fs=require('fs');const p=process.argv[1];const v=process.argv[2];const j=JSON.parse(fs.readFileSync(p,'utf8'));j.version=v;fs.writeFileSync(p,JSON.stringify(j,null,2)+'\\n');" "$file" "$VERSION"
-          done
-
-          # Mirror the root changelog into each package changelog to keep one unified release note.
-          for file in packages/*/CHANGELOG.md; do
-            cp CHANGELOG.md "$file"
-          done
-
-          git add package.json CHANGELOG.md packages/*/package.json packages/*/CHANGELOG.md
-          git commit -m "chore(release): v$VERSION"
-          git tag "v$VERSION"
-          git push
-          git push --tags
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$ ]]; then
+            echo "::error::$VERSION is not a pre-release, use a version such as 5.1.0-0"
+            exit 1
+          fi
+          pnpm -r --filter "./packages/*" exec npm pkg set version="$VERSION"
 
       - name: Build
         run: pnpm -r --filter "./packages/*" run build
 
-      - name: Create GitHub Release
+      # Authenticates through npm trusted publishing (OIDC), no token needed.
+      # Skips versions that npm already has, so a failed run can start again.
+      - name: Publish to npm
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          RELEASE_FLAG=""
-          if [[ "${{ github.event.inputs.version }}" == pre* ]]; then RELEASE_FLAG="--prerelease"; fi
-
-          # Extract the newest changelog section and prepend it to generated GitHub notes.
-          awk '
-          BEGIN { capture = 0 }
-          /^## / {
-            if (capture == 0) {
-              capture = 1
-            } else {
-              exit
-            }
-          }
-          capture == 1 { print }
-          ' CHANGELOG.md > /tmp/release-notes.md
-
-          if [[ ! -s /tmp/release-notes.md ]]; then
-            cp CHANGELOG.md /tmp/release-notes.md
-          fi
-
-          gh release create "v$VERSION" --generate-notes --notes-file /tmp/release-notes.md $RELEASE_FLAG
-
-      # Authenticates through npm trusted publishing (OIDC), no token needed
-      - name: Publish to NPM
-        run: |
-          pnpm -r --filter "./packages/*" publish --provenance --access public --tag ${{ github.event.inputs.tag }} --no-git-checks
+          TAG: ${{ github.event_name == 'push' && 'latest' || 'next' }}
+        run: pnpm -r --filter "./packages/*" publish --provenance --access public --tag "$TAG" --no-git-checks

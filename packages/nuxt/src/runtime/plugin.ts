@@ -8,7 +8,7 @@ import { watchPage } from "@ambitiondev/cookiebot-common";
 import { autoConsentBanner } from "#cookiebot-options";
 
 // utils
-import { useBannerScript } from "./banner-script";
+import { keepBannerFirst, useBannerScript } from "./banner-script";
 import { getOptions } from "./options";
 import { addPageCulture } from "./page-culture";
 import { addScriptKeys } from "./script-keys";
@@ -17,6 +17,8 @@ import { addScriptKeys } from "./script-keys";
 export default defineNuxtPlugin(async (nuxtApp) => {
   addScriptKeys();
   addPageCulture();
+
+  if (import.meta.server) keepBannerFirst();
 
   if (autoConsentBanner) {
     // Adds the script to the server HTML, so it loads as early as possible

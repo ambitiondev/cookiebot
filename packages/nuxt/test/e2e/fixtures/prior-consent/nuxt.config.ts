@@ -18,6 +18,7 @@ export default defineNuxtConfig({
         { src: "https://tracker.test/config.js" },
         { src: "https://tracker.test/config-async.js", async: true },
         { src: "https://tracker.test/config-body.js", tagPosition: "bodyClose" },
+        { src: "https://tracker.test/config-first.js", tagPriority: -2000 },
         { innerHTML: "window.__track('config-inline')" },
         {
           src: "https://tracker.test/marked.js",

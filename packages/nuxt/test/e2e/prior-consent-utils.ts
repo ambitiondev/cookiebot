@@ -17,6 +17,7 @@ export const TRACKERS = [
   "config",
   "config-async",
   "config-body",
+  "config-first",
   "config-inline",
   "marked",
   "marked-inline",

@@ -24,7 +24,6 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^26.1.1",
     "@vitest/coverage-v8": "^4.1.10",
-    "changelogen": "^0.6.2",
     "eslint": "^10.7.0",
     "happy-dom": "^20.11.0",
     "jsdom": "^30.0.1",
