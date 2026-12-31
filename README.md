@@ -74,3 +74,13 @@ Then start a sandbox:
 | Vue with Vite   | `pnpm --filter @ambitiondev/vite-cookiebot run dev:vue`                 |
 
 Copy the example of the `.env` file in the folder of the sandbox, and add your Cookiebot ID. Next.js and TanStack Start share the one in `packages/react/sandboxes`, and the sandboxes with the Vite plugin the one in `packages/vite/sandboxes`.
+
+## Releasing
+
+All packages share one version and are released together:
+
+1. [Release Please](https://github.com/googleapis/release-please) keeps a release pull request open, with the next version and the changelog. It gets both from the commit messages on `main`.
+2. Merge that pull request to create the GitHub release.
+3. Approve the "Publish package" step of the workflow to publish all packages to npm.
+
+To try out `main` first, run the "Release" workflow by hand. That publishes a test version to the `next` tag.
