@@ -2,7 +2,7 @@
 navigation: false
 seo:
   title: Welcome to the Cookiebot plugin documentation
-  description: Easily integrate Cookiebot into your Vue / Nuxt / React application. Manage cookies and consent efficiently while staying compliant with privacy regulations.
+  description: Easily integrate Cookiebot into your Vue, Nuxt, React or Vite application, also with Next.js and TanStack Start. Manage cookies and consent efficiently while staying compliant with privacy regulations.
 ---
 
 ::u-page-hero
@@ -10,7 +10,7 @@ seo:
 Use the power of Cookiebot in your application.
 
 #description
-Easily integrate Cookiebot into your Vue / Nuxt / React application. Manage cookies and consent efficiently while staying compliant with privacy regulations.
+Easily integrate Cookiebot into your Vue, Nuxt, React or Vite application, also with Next.js and TanStack Start. Manage cookies and consent efficiently while staying compliant with privacy regulations.
 
 #links
   :::u-button
@@ -72,12 +72,26 @@ import { ConsentBanner } from '@ambitiondev/react-cookiebot';
 // At the top of the <head> in Next.js and TanStack Start
 <ConsentBanner cookiebotId="COOKIEBOT_ID_HERE" />
 ```
+
+```typescript [vite]
+import { cookiebot } from '@ambitiondev/vite-cookiebot';
+import { defineConfig } from 'vite';
+
+// For React, Vue and every other app with an index.html
+export default defineConfig({
+  plugins: [
+    cookiebot({
+      cookiebotId: 'COOKIEBOT_ID_HERE',
+    }),
+  ],
+});
+```
 :::
 #title
 Easy setup and configuration
 
 #description
-Integrating Cookiebot into your Vue / Nuxt / React application is a breeze. With just a few simple steps, you can have Cookiebot up and running in no time.
+Integrating Cookiebot is a breeze. There's a package for Vue, one for Nuxt, and one for React, Next.js and TanStack Start. The Vite plugin works with every app that has an `index.html`.
 ::
 
 ::u-page-section
@@ -87,13 +101,13 @@ Shipped with awesome features
 #features
   :::u-page-feature
   ---
-  icon: i-simple-icons-nuxt
+  icon: i-lucide-blocks
   ---
   #title
-  Optimized for [Nuxt 4+]{.text-primary}
+  Made for [Vue, Nuxt, React and Vite]{.text-primary}
   
   #description
-  Optimized for SSR with fast and efficient script rendering.
+  In Nuxt, Next.js and TanStack Start, the server adds Cookiebot to your HTML. For Vue and React without a server, the Vite plugin adds it to your `index.html`. So Cookiebot can block other scripts until a visitor has given consent.
   :::
 
   :::u-page-feature
@@ -104,19 +118,18 @@ Shipped with awesome features
   Highly configurable
   
   #description
-  Easily configurable through global settings that are overrideable with in-app (stateful) logic.
+  Set your options once: in your Nuxt or Vite config, with `app.use()` in Vue, or on `<ConsentBanner>` in React. Need something else in one place? Pass other options to `useCookiebot()` in Vue, Nuxt or React.
   :::
 
   :::u-page-feature
   ---
   icon: i-lucide-languages
-  target: _blank
-  to: https://content.nuxt.com
+  to: /api/options#culture
   ---
   #title
   Support for i18n
   
   #description
-  Out of the box support to pick up the culture for your Cookiebot based on i18n locale settings.
+  Let the banner and cookie declaration follow the language of your Vue, Nuxt or React app, with any i18n library. Nuxt uses the locale of `@nuxtjs/i18n` by default. With Vite, Cookiebot can start in the `lang` of your `index.html`.
   :::
 ::

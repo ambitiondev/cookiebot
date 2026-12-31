@@ -12,6 +12,7 @@ export default defineAppConfig({
     prose: {
       codeIcon: {
         react: "i-simple-icons-react",
+        vite: "i-simple-icons-vite",
       },
     },
   },
