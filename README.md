@@ -83,4 +83,4 @@ All packages share one version and are released together:
 2. Merge that pull request to create the GitHub release.
 3. Approve the "Publish package" step of the workflow to publish all packages to npm.
 
-To try out `main` first, run the "Release" workflow by hand. That publishes a test version to the `next` tag.
+To publish a pre-release, run the "Release" workflow by hand with a version such as `5.1.0-0`. It goes to the `next` tag of npm, and doesn't change the next release.

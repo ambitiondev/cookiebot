@@ -4,7 +4,7 @@ name: Release
 # and the changelog. All packages share that version. Merging the pull request
 # creates the GitHub release and publishes every package to npm.
 #
-# Run this workflow by hand to publish a test version of main to the "next" tag.
+# Run this workflow by hand to publish a pre-release to the "next" tag of npm.
 #
 # npm only accepts this file name and environment, see the settings of the packages.
 on:
@@ -12,6 +12,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the pre-release, such as 5.1.0-0
+        required: true
+        type: string
 
 permissions: {}
 
@@ -68,16 +73,16 @@ jobs:
       - name: Install npm
         run: npm install -g npm@12.0.2
 
-      - name: Set the test version
+      - name: Set the version of the pre-release
         if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          # After 5.0.0 comes 5.0.1-next.<run>, after 5.0.0-0 comes 5.0.0-next.<run>
-          BASE="$(node -p "
-            const { version } = require('./package.json');
-            const [base] = version.split('-');
-            base === version ? base.replace(/\d+$/, (patch) => +patch + 1) : base;
-          ")"
-          pnpm -r --filter "./packages/*" exec npm pkg set version="$BASE-next.$GITHUB_RUN_NUMBER"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$ ]]; then
+            echo "::error::$VERSION is not a pre-release, use a version such as 5.1.0-0"
+            exit 1
+          fi
+          pnpm -r --filter "./packages/*" exec npm pkg set version="$VERSION"
 
       - name: Build
         run: pnpm -r --filter "./packages/*" run build
