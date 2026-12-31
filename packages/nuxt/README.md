@@ -47,7 +47,7 @@ onMounted(() => {
 
 ### Language
 
-Cookiebot uses the locale of `@nuxtjs/i18n`, or the language of the visitor's browser without that module. Set `culture: "page"` to use the `lang` of your `<html>` tag instead. The banner and declaration change with it. Make sure that your `lang` is right first. Read more about [languages](https://vue-nuxt-cookiebot.netlify.app/nuxt/i18n).
+Cookiebot uses the locale of `@nuxtjs/i18n`, or the language of the visitor's browser without that module. Set `culture: "page"` to use the `lang` of your `<html>` tag instead. The banner and declaration change with it. Make sure that your `lang` is right first. Read more about [languages](https://cookiebot.ambitiondev.io/nuxt/i18n).
 
 ## Documentation
 
@@ -65,4 +65,4 @@ Read about all options and methods in the [documentation][docs-href].
 [license-href]: https://npmjs.com/package/@ambitiondev/nuxt-cookiebot
 [nuxt-src]: https://img.shields.io/badge/Nuxt-18181B?logo=nuxt.js
 [nuxt-href]: https://nuxt.com/
-[docs-href]: https://vue-nuxt-cookiebot.netlify.app/nuxt/installation
+[docs-href]: https://cookiebot.ambitiondev.io/nuxt/installation

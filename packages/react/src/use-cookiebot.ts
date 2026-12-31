@@ -129,7 +129,7 @@ export function createComponentCookiebot(settings?: CookiebotSettings) {
  *
  * @param settings - Options for this component only
  * @returns Methods for the banner and the declaration
- * @see https://vue-nuxt-cookiebot.netlify.app/api/composable
+ * @see https://cookiebot.ambitiondev.io/api/composable
  *
  * @example
  * ```tsx

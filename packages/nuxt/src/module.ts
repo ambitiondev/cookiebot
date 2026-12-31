@@ -62,7 +62,7 @@ export type ResolvedModuleOptions = ModuleOptionsBase & {
 /**
  * Nuxt module that shows the consent banner and adds `useCookiebot()`.
  *
- * @see https://vue-nuxt-cookiebot.netlify.app/nuxt/installation
+ * @see https://cookiebot.ambitiondev.io/nuxt/installation
  *
  * @example
  * ```ts

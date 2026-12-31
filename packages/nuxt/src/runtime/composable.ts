@@ -38,7 +38,7 @@ export interface CookiebotComposable extends ICookiebotMethods<
  *
  * @param settings - Options for this component only
  * @returns Methods for the banner and the declaration, and the current culture
- * @see https://vue-nuxt-cookiebot.netlify.app/api/composable
+ * @see https://cookiebot.ambitiondev.io/api/composable
  *
  * @example
  * ```ts

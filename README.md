@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://vue-nuxt-cookiebot.netlify.app/" target="_blank">
+  <a href="https://cookiebot.ambitiondev.io/" target="_blank">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg" />
       <source media="(prefers-color-scheme: light)" srcset="docs/public/logo-light.svg" />
@@ -29,23 +29,23 @@ Documentation on installation and usage is available [here][docs-href]
 [vue-npm-href]: https://www.npmjs.com/package/@ambitiondev/vue-cookiebot
 [vue-npm-downloads-src]: https://img.shields.io/npm/dm/@ambitiondev/vue-cookiebot.svg?style=flat&colorA=18181B&colorB=28CF8D
 [vue-npm-downloads-href]: https://npmjs.com/package/@ambitiondev/vue-cookiebot
-[vue-docs]: https://vue-nuxt-cookiebot.netlify.app/vue/installation
+[vue-docs]: https://cookiebot.ambitiondev.io/vue/installation
 [nuxt-npm-version-src]: https://img.shields.io/npm/v/@ambitiondev/nuxt-cookiebot/latest.svg?style=flat&colorA=18181B&colorB=28CF8D
 [nuxt-npm-href]: https://www.npmjs.com/package/@ambitiondev/nuxt-cookiebot
 [nuxt-npm-downloads-src]: https://img.shields.io/npm/dm/@ambitiondev/nuxt-cookiebot.svg?style=flat&colorA=18181B&colorB=28CF8D
 [nuxt-npm-downloads-href]: https://npmjs.com/package/@ambitiondev/nuxt-cookiebot
-[nuxt-docs]: https://vue-nuxt-cookiebot.netlify.app/nuxt/installation
+[nuxt-docs]: https://cookiebot.ambitiondev.io/nuxt/installation
 [react-npm-version-src]: https://img.shields.io/npm/v/@ambitiondev/react-cookiebot/latest.svg?style=flat&colorA=18181B&colorB=28CF8D
 [react-npm-href]: https://www.npmjs.com/package/@ambitiondev/react-cookiebot
 [react-npm-downloads-src]: https://img.shields.io/npm/dm/@ambitiondev/react-cookiebot.svg?style=flat&colorA=18181B&colorB=28CF8D
 [react-npm-downloads-href]: https://npmjs.com/package/@ambitiondev/react-cookiebot
-[react-docs]: https://vue-nuxt-cookiebot.netlify.app/react/installation
+[react-docs]: https://cookiebot.ambitiondev.io/react/installation
 [vite-npm-version-src]: https://img.shields.io/npm/v/@ambitiondev/vite-cookiebot/latest.svg?style=flat&colorA=18181B&colorB=28CF8D
 [vite-npm-href]: https://www.npmjs.com/package/@ambitiondev/vite-cookiebot
 [vite-npm-downloads-src]: https://img.shields.io/npm/dm/@ambitiondev/vite-cookiebot.svg?style=flat&colorA=18181B&colorB=28CF8D
 [vite-npm-downloads-href]: https://npmjs.com/package/@ambitiondev/vite-cookiebot
-[vite-docs]: https://vue-nuxt-cookiebot.netlify.app/vite/installation
-[docs-href]: https://vue-nuxt-cookiebot.netlify.app
+[vite-docs]: https://cookiebot.ambitiondev.io/vite/installation
+[docs-href]: https://cookiebot.ambitiondev.io
 
 ## License
 

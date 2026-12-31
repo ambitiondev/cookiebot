@@ -23,7 +23,7 @@ export interface CookieDeclarationProps
  * Shows the cookie declaration, and loads it again when the culture changes. It
  * uses the options of `<ConsentBanner>` or the Vite plugin.
  *
- * @see https://vue-nuxt-cookiebot.netlify.app/react/cookie-declaration
+ * @see https://cookiebot.ambitiondev.io/react/cookie-declaration
  *
  * @example
  * ```tsx

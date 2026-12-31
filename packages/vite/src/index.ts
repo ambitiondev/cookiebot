@@ -79,7 +79,7 @@ function getHtmlCulture(html: string) {
  *
  * @param options - Your Cookiebot ID, and how Cookiebot has to behave
  * @returns The plugin, for `plugins` in your Vite config
- * @see https://vue-nuxt-cookiebot.netlify.app/vite/installation
+ * @see https://cookiebot.ambitiondev.io/vite/installation
  *
  * @example
  * ```ts

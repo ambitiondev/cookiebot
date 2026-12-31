@@ -60,7 +60,7 @@ function keepScript(script: HTMLScriptElement | null) {
  * You don't need this in an app with Vite and without server-side rendering. Use
  * `@ambitiondev/vite-cookiebot` then.
  *
- * @see https://vue-nuxt-cookiebot.netlify.app/react/installation
+ * @see https://cookiebot.ambitiondev.io/react/installation
  *
  * @example
  * ```tsx
