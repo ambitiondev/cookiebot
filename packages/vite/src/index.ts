@@ -1,17 +1,33 @@
-import { getBannerAttributes } from "./attributes.js";
-import { BANNER_ID, HTML_BANNER_ATTRIBUTE } from "./banner.js";
-import { getCulture, PAGE_CULTURE } from "./page-culture.js";
-import { ignoreAppScripts } from "./script.js";
-import type { ICookiebotPluginOptions } from "./types.js";
-import { CONSENT_BANNER_URL } from "./urls.js";
+import {
+  BANNER_ID,
+  CONSENT_BANNER_URL,
+  getBannerAttributes,
+  getCulture,
+  HTML_BANNER_ATTRIBUTE,
+  ignoreAppScripts,
+  PAGE_CULTURE,
+  type ICookiebotPluginOptions,
+} from "@ambitiondev/cookiebot-common";
 
-// Vite accepts this as a plugin. Its own types aren't used here, so projects
-// without Vite don't need to install it.
+export type {
+  ICookiebotOptions,
+  ICookiebotPluginOptions,
+} from "@ambitiondev/cookiebot-common";
+
+const NAME = "vite-cookiebot";
+
+/**
+ * What `cookiebot()` returns, which every version of Vite accepts as a plugin.
+ * Vite's own type can't be used, because it's different in every version.
+ */
 export interface CookiebotVitePlugin {
+  /** Name of the plugin, which Vite shows in errors */
   name: string;
+  /** Warns when the Cookiebot ID is missing */
   configResolved: (config: {
     logger: { warn: (message: string) => void };
   }) => void;
+  /** Adds Cookiebot to the HTML, and marks the scripts of the app */
   transformIndexHtml: {
     order: "post";
     handler: (
@@ -43,7 +59,7 @@ function isAppScript(attributes: string, bundle?: Record<string, unknown>) {
     : !src || !/^(https?:)?\/\//.test(src);
 }
 
-/** The language of the page, for `culture: "page"` */
+/** Get the language of the page from its HTML, for `culture: "page"` */
 function getHtmlCulture(html: string) {
   const language = /<html\b[^>]*?\slang=["']?([\w-]+)/i.exec(html)?.[1];
   const culture = getCulture(language);
@@ -52,20 +68,37 @@ function getHtmlCulture(html: string) {
 }
 
 /**
- * Add Cookiebot to the HTML as the very first script, so it can block the
- * other scripts in the HTML as well.
+ * Vite plugin that shows the consent banner. It adds Cookiebot to your
+ * `index.html` as the very first script, so it can block the scripts after it.
+ *
+ * It works with every framework. `useCookiebot()` of
+ * `@ambitiondev/vue-cookiebot` and `@ambitiondev/react-cookiebot` uses the same
+ * options, so you only set them here.
+ *
+ * @param options - Your Cookiebot ID, and how Cookiebot has to behave
+ * @returns The plugin, for `plugins` in your Vite config
+ * @see https://vue-nuxt-cookiebot.netlify.app/vite/installation
+ *
+ * @example
+ * ```ts
+ * // vite.config.ts
+ * import { cookiebot } from "@ambitiondev/vite-cookiebot";
+ * import { defineConfig } from "vite";
+ *
+ * export default defineConfig({
+ *   plugins: [cookiebot({ cookiebotId: "YOUR_COOKIEBOT_ID" })],
+ * });
+ * ```
  */
-export function createVitePlugin(
-  /** Name of the package, which is shown in warnings */
-  name: string,
+export function cookiebot(
   options: ICookiebotPluginOptions,
 ): CookiebotVitePlugin {
   return {
-    name,
+    name: NAME,
     configResolved({ logger }) {
       if (!options.cookiebotId) {
         logger.warn(
-          `[${name}] No Cookiebot ID found. Please set a valid ID in your Vite config.`,
+          `[${NAME}] No Cookiebot ID found. Please set a valid ID in your Vite config.`,
         );
       }
     },

@@ -1,6 +1,7 @@
 import { PAGE_CULTURE } from "./page-culture.js";
 import type { ICookiebotScriptOptions } from "./types.js";
 
+/** ID of the script tag of the consent banner */
 export const BANNER_ID = "AppCookiebotConsentBanner";
 
 /** Marks a banner that was already in the HTML, before the app started */
@@ -12,6 +13,8 @@ let options: ICookiebotScriptOptions | undefined;
  * Get the options from the banner that was already in the HTML, so they only
  * have to be set in one place. They are kept, because the tag is gone after the
  * banner is destroyed.
+ *
+ * @returns The options, or `undefined` if the HTML has no banner
  */
 export function getHtmlBannerOptions() {
   if (options || typeof document === "undefined") return options;

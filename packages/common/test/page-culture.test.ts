@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   addCookieDeclaration,
   CONSENT_BANNER_URL,
-  createVitePlugin,
   getBannerAttributes,
   removeCookieDeclaration,
   setBannerCulture,
@@ -70,22 +69,6 @@ test("works on the server, which doesn't know the page", () => {
 
   expect(attributes).not.toHaveProperty("data-culture");
   expect(attributes["data-page-culture"]).toBe("true");
-});
-
-test.each([
-  { page: '<!doctype html><html lang="de-DE"><head></head></html>', culture: "de" },
-  { page: "<html class='a' lang=fr><head></head></html>", culture: "fr" },
-  { page: '<html data-lang="de"><p lang="fr"></p></html>', culture: undefined },
-])("reads culture $culture from the HTML with Vite", ({ page, culture }) => {
-  // Vite doesn't have a page
-  vi.stubGlobal("document", undefined);
-
-  const plugin = createVitePlugin("test-package", options);
-  const [{ attrs }] = plugin.transformIndexHtml.handler(page, {}).tags;
-
-  vi.unstubAllGlobals();
-  expect(attrs["data-culture"]).toBe(culture);
-  expect(attrs["data-page-culture"]).toBe("true");
 });
 
 describe("banner", () => {

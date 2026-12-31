@@ -47,13 +47,16 @@ export function sharePage(
     "requestAnimationFrame(function(){$R",
   ];
 
+  /** Whether something on the page is a script tag */
   const isScript = (node: Node): node is HTMLScriptElement =>
     node.nodeName === "SCRIPT";
 
+  /** Tell Cookiebot that this script can always run */
   function ignore(script: HTMLScriptElement) {
     script.setAttribute("data-cookieconsent", "ignore");
   }
 
+  /** Get the parts of a URL, or `undefined` if it's invalid */
   function parseUrl(url: string) {
     try {
       return new URL(url, location.href);
@@ -65,10 +68,11 @@ export function sharePage(
 
   const appUrls = [parseUrl("/"), cdnUrl ? parseUrl(cdnUrl) : undefined];
 
+  /** Whether a URL is on the domain of the app, or on its CDN */
   const isFromApp = (url: string) =>
     appUrls.some((appUrl) => appUrl && url.startsWith(appUrl.href));
 
-  // Other websites can use Next.js as well, for example for a widget
+  /** Other websites can use Next.js as well, for example for a widget */
   function isNextScript(url: string) {
     const parsed = parseUrl(url);
 
@@ -79,6 +83,7 @@ export function sharePage(
     );
   }
 
+  /** Let Cookiebot leave a script alone, if it belongs to the app itself */
   function markAppScript(script: HTMLScriptElement) {
     if (script.hasAttribute("data-cookieconsent")) return;
 
@@ -120,6 +125,7 @@ export function sharePage(
     else element.setAttribute("data-precedence", "cookiebot");
   }
 
+  /** Let React skip the scripts and styles that Cookiebot adds */
   function hideCookiebot(element: Element) {
     const isCookiebot = isScript(element)
       ? element.src !== bannerUrl &&
@@ -161,9 +167,11 @@ export function sharePage(
     );
   }
 
+  /** Get the URL of an element, also when Cookiebot blocks it */
   const getSource = (element: Element) =>
     element.getAttribute("data-cookieblock-src") ?? element.getAttribute("src");
 
+  /** A script. The copy can still have to load, so it only moves. */
   function restoreScript(script: HTMLScriptElement, copy: Element) {
     // Otherwise Cookiebot would run it again
     ignore(script);

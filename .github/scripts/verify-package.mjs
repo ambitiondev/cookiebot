@@ -1,7 +1,7 @@
-// Installs the packed Nuxt, Vue and React packages in new apps, outside this workspace,
-// and checks that the apps build and contain the consent banner. This catches
-// files or dependencies that are missing from the published packages, which the
-// other tests can't see because they use the source code.
+// Installs the packed packages in new apps, outside this workspace, and checks
+// that the apps build and contain the consent banner. This catches files or
+// dependencies that are missing from the published packages, which the other
+// tests can't see because they use the source code.
 //
 // Build the packages first, then run: pnpm verify:package
 import { execFileSync, spawn } from "node:child_process";
@@ -109,12 +109,12 @@ onMounted(() => cookieDeclaration(declaration));
   );
 }
 
-/** An app with Vite, which uses the Vite plugin of the package */
-function createViteApp(app, name, main) {
+/** An app with Vite, which uses the Vite plugin */
+function createViteApp(app, main) {
   mkdirSync(join(app, "src"), { recursive: true });
   writeFileSync(
     join(app, "vite.config.ts"),
-    `import { cookiebot } from "@ambitiondev/${name}-cookiebot/vite";
+    `import { cookiebot } from "@ambitiondev/vite-cookiebot";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -156,7 +156,6 @@ export default defineConfig({
 const createVueApp = () =>
   createViteApp(
     vueApp,
-    "vue",
     `import {
   useCookiebot,
   type ICookiebotOptions,
@@ -181,7 +180,6 @@ createApp({
 const createReactApp = () =>
   createViteApp(
     reactApp,
-    "react",
     `import { CookieDeclaration } from "@ambitiondev/react-cookiebot";
 import { createRoot } from "react-dom/client";
 
@@ -285,8 +283,12 @@ let common;
 try {
   common = pack("common");
 
+  const vite = pack("vite");
+  const react = pack("react");
+
   createVueApp();
   install(vueApp, {
+    "@ambitiondev/vite-cookiebot": vite,
     "@ambitiondev/vue-cookiebot": pack("vue"),
     typescript: "^5",
     vite: "^8",
@@ -297,12 +299,11 @@ try {
   checkViteBuild(vueApp);
   console.log("The packed package works in a new Vue app");
 
-  const react = pack("react");
-
   // The oldest version of React that the package supports
   createReactApp();
   install(reactApp, {
     "@ambitiondev/react-cookiebot": react,
+    "@ambitiondev/vite-cookiebot": vite,
     "@types/react": "^18",
     "@types/react-dom": "^18",
     react: "~18.0.0",

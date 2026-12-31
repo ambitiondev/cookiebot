@@ -3,6 +3,7 @@ import { setBannerCulture } from "@ambitiondev/cookiebot-common";
 /** The component that the banner follows: the last one with its own culture */
 let owner: object | undefined;
 
+/** Let the banner follow the culture of this component from now on */
 export function followCulture(component: object, culture?: string) {
   if (!culture) return;
 
@@ -10,6 +11,7 @@ export function followCulture(component: object, culture?: string) {
   setBannerCulture(culture);
 }
 
+/** Pass a new culture to the banner, if it follows this component */
 export function updateCulture(component: object, culture?: string) {
   if (culture && owner === component) setBannerCulture(culture);
 }
@@ -19,7 +21,7 @@ export function updateBannerCulture(culture?: string) {
   if (culture && !owner) setBannerCulture(culture);
 }
 
-/** Without a component, it stops for all of them */
+/** Stop following this component. Without a component, it stops for all of them. */
 export function stopFollowingCulture(component = owner) {
   if (owner === component) owner = undefined;
 }

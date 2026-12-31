@@ -6,19 +6,68 @@ declare global {
   }
 }
 
-export interface ICookiebotInstance {
-  consent: ICookiebotConsentProps;
-  consented: boolean;
-  declined: boolean;
-  hasResponse: boolean;
-  doNotTrack: boolean;
-  regulations: ICookiebotRegulations;
-  show: () => void;
-  hide: () => void;
+/**
+ * What `useCookiebot()` returns, which is the same in Vue, Nuxt and React.
+ * `Target` is what the framework uses to point to an element.
+ */
+export interface ICookiebotMethods<Target> {
+  /**
+   * Show the consent banner. Does nothing if it's already on the page, and it
+   * stays closed if the visitor has already answered. Use `renew()` to open it
+   * then.
+   */
+  consentBanner: () => Promise<void>;
+  /**
+   * Add the cookie declaration to an element.
+   *
+   * @param target - Element that Cookiebot has to fill, or a ref to it
+   */
+  cookieDeclaration: (target: Target) => Promise<void>;
+  /** Remove the consent banner from the page. The visitor keeps their consent. */
+  destroyConsentBanner: () => Promise<void>;
+  /**
+   * Remove the cookie declaration from an element.
+   *
+   * @param target - Element that was passed to `cookieDeclaration()`, or a ref to it
+   */
+  destroyCookieDeclaration: (target: Target) => Promise<void>;
+  /** Open the consent banner again, so the visitor can change their consent. */
   renew: () => void;
+  /** Remove the consent banner and load it again. */
+  resetConsentBanner: () => Promise<void>;
+}
+
+/**
+ * The API of Cookiebot itself, on `window.Cookiebot`.
+ *
+ * @see https://www.cookiebot.com/en/developer/
+ */
+export interface ICookiebotInstance {
+  /** What the visitor has given consent for */
+  consent: ICookiebotConsentProps;
+  /** Whether the visitor has accepted cookies */
+  consented: boolean;
+  /** Whether the visitor has declined cookies */
+  declined: boolean;
+  /** Whether the visitor has answered, now or during an earlier visit */
+  hasResponse: boolean;
+  /** Whether the browser of the visitor asks websites not to track */
+  doNotTrack: boolean;
+  /** Which privacy laws apply to the visitor */
+  regulations: ICookiebotRegulations;
+  /** Show the consent banner */
+  show: () => void;
+  /** Hide the consent banner */
+  hide: () => void;
+  /** Show the consent banner again, so the visitor can change their consent */
+  renew: () => void;
+  /** Load a script, and call the function when it's done */
   getScript: (url: string, async: boolean, callback: () => void) => void;
+  /** Run the scripts that were waiting for consent */
   runScripts: () => void;
+  /** Withdraw the consent of the visitor */
   withdraw: () => void;
+  /** Save the consent of the visitor without the banner, per category */
   submitCustomConsent: (
     optinPreferences: boolean,
     optinStatistics: boolean,
@@ -26,12 +75,14 @@ export interface ICookiebotInstance {
   ) => void;
 }
 
+/** Which privacy laws apply to the visitor */
 export interface ICookiebotRegulations {
   ccpaApplies: boolean;
   gdprApplies: boolean;
   lgpdApplies: boolean;
 }
 
+/** What the visitor has given consent for */
 export interface ICookiebotConsentProps {
   marketing: boolean;
   method: "explicit" | "implied" | null;
@@ -41,10 +92,13 @@ export interface ICookiebotConsentProps {
   statistics: boolean;
 }
 
+/** How Cookiebot blocks scripts before consent */
 export type TCookiebotBlockingMode = "auto" | "none";
 
+/** How the visitor gives consent */
 export type TCookiebotLevel = "implied" | "strict";
 
+/** Which choices the consent banner shows */
 export type TCookiebotConsentDialogType =
   | "optin"
   | "optout"
@@ -53,6 +107,7 @@ export type TCookiebotConsentDialogType =
   | "inlineoptin"
   | "optionaloptin";
 
+/** How Cookiebot has to behave. All of them have a default. */
 export interface ICookiebotOptions {
   /**
    * Defines if Cookiebot should automatically block all cookies until a user has consented, value: “auto”.
@@ -81,6 +136,7 @@ export interface ICookiebotOptions {
   type: TCookiebotConsentDialogType;
 }
 
+/** The options with the Cookiebot ID, for where you set up Cookiebot */
 export interface ICookiebotPluginOptions extends Partial<ICookiebotOptions> {
   /**
    * Your Cookiebot ID found in the Cookiebot admin interface.
@@ -88,6 +144,7 @@ export interface ICookiebotPluginOptions extends Partial<ICookiebotOptions> {
   cookiebotId: string;
 }
 
+/** All options for a script tag, where none of them are required */
 export interface ICookiebotScriptOptions
   extends Partial<ICookiebotPluginOptions> {
   /** For apps with a Content Security Policy that uses a nonce */

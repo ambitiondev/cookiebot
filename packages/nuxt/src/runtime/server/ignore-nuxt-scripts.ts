@@ -13,7 +13,13 @@ interface NitroApp {
   };
 }
 
-/** Mark the scripts that start the Nuxt app, so Cookiebot leaves them alone */
+/**
+ * Mark the scripts that start the Nuxt app, so Cookiebot leaves them alone.
+ *
+ * @param html - HTML with script tags
+ * @param buildAssetsDir - Folder of the scripts of the app, like `/_nuxt/`
+ * @returns The HTML with the scripts marked
+ */
 export const ignoreNuxtScripts = (html: string, buildAssetsDir: string) =>
   ignoreAppScripts(
     html,
@@ -23,9 +29,11 @@ export const ignoreNuxtScripts = (html: string, buildAssetsDir: string) =>
       !!attributes.match(/\ssrc="([^"]*)"/)?.[1]?.includes(buildAssetsDir),
   );
 
+/** Marks the scripts in the HTML of every page, before the server sends it */
 export default (nitroApp: NitroApp) => {
   const { buildAssetsDir } = useRuntimeConfig().app;
 
+  /** Mark the scripts in every part of the HTML that can have them */
   function handle(html: HTMLContext) {
     for (const section of ["head", "body", "bodyAppend"] as const) {
       html[section] = html[section]?.map((part) =>

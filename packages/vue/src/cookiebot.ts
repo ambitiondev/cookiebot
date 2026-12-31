@@ -4,14 +4,16 @@ import {
   getHtmlBannerOptions,
   mergeOptions,
   watchPage,
-  type ICookiebotPluginOptions,
+  type ICookiebotMethods,
   type ICookiebotOptions,
+  type ICookiebotPluginOptions,
 } from "@ambitiondev/cookiebot-common";
 import { inject, unref, warn, type MaybeRef } from "vue";
 
 // Local
 import { followCulture, stopFollowingCulture } from "./culture.js";
 
+/** Options for `useCookiebot()`, which override those of the Vite plugin and `app.use()` */
 export interface CookiebotSettings
   extends Omit<Partial<ICookiebotOptions>, "culture"> {
   /**
@@ -22,13 +24,33 @@ export interface CookiebotSettings
   culture?: MaybeRef<string | undefined>;
 }
 
-export function useCookiebot(settings?: CookiebotSettings) {
+/**
+ * Composable to show and change the consent banner and the cookie declaration.
+ * Call it in the `setup` of a component. It uses the options of the Vite plugin
+ * (`@ambitiondev/vite-cookiebot`) or `app.use(cookieBot)`.
+ *
+ * @param settings - Options for this component only
+ * @returns Methods for the banner and the declaration
+ * @see https://vue-nuxt-cookiebot.netlify.app/api/composable
+ *
+ * @example
+ * ```ts
+ * const declaration = useTemplateRef("declaration");
+ * const { cookieDeclaration, renew } = useCookiebot();
+ *
+ * onMounted(() => cookieDeclaration(declaration));
+ * ```
+ */
+export function useCookiebot(
+  settings?: CookiebotSettings,
+): ICookiebotMethods<MaybeRef<HTMLElement | null>> {
   const pluginOptions = inject<Partial<ICookiebotPluginOptions>>(
     "cookieBotOptions",
     {},
   );
   const viteOptions = getHtmlBannerOptions();
 
+  /** Later ones take precedence. A ref can have changed, so read them every time. */
   function getOptions() {
     return mergeOptions(viteOptions, pluginOptions, {
       ...settings,
@@ -47,35 +69,27 @@ export function useCookiebot(settings?: CookiebotSettings) {
 
   const cookiebot = createCookiebot({ getOptions, warn });
 
-  async function consentBanner() {
-    cookiebot.addBanner();
-    await followCulture(settings?.culture);
-  }
-
-  async function cookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
-    cookiebot.addDeclaration(unref(ref));
-  }
-
-  async function destroyConsentBanner() {
-    stopFollowingCulture();
-    cookiebot.removeBanner();
-  }
-
-  async function destroyCookieDeclaration(ref: MaybeRef<HTMLElement | null>) {
-    cookiebot.removeDeclaration(unref(ref));
-  }
-
-  async function resetConsentBanner() {
-    await destroyConsentBanner();
-    await consentBanner();
-  }
-
-  return {
-    consentBanner,
-    cookieDeclaration,
-    destroyConsentBanner,
-    destroyCookieDeclaration,
+  const methods: ReturnType<typeof useCookiebot> = {
+    async consentBanner() {
+      cookiebot.addBanner();
+      await followCulture(settings?.culture);
+    },
+    async cookieDeclaration(target) {
+      cookiebot.addDeclaration(unref(target));
+    },
+    async destroyConsentBanner() {
+      stopFollowingCulture();
+      cookiebot.removeBanner();
+    },
+    async destroyCookieDeclaration(target) {
+      cookiebot.removeDeclaration(unref(target));
+    },
     renew: cookiebot.renew,
-    resetConsentBanner,
+    async resetConsentBanner() {
+      await methods.destroyConsentBanner();
+      await methods.consentBanner();
+    },
   };
+
+  return methods;
 }

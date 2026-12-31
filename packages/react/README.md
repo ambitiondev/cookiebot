@@ -22,11 +22,15 @@ import { ConsentBanner } from "@ambitiondev/react-cookiebot";
 
 ### React with Vite
 
-Add the Vite plugin instead:
+Add the [Vite plugin](https://www.npmjs.com/package/@ambitiondev/vite-cookiebot) instead:
+
+```bash
+npm install @ambitiondev/vite-cookiebot
+```
 
 ```ts
 // vite.config.ts
-import { cookiebot } from "@ambitiondev/react-cookiebot/vite";
+import { cookiebot } from "@ambitiondev/vite-cookiebot";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 

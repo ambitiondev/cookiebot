@@ -3,6 +3,12 @@ import { CONSENT_BANNER_URL } from "@ambitiondev/cookiebot-common";
 import { SHARE_PAGE } from "./share-page-text.js";
 import { sharePage, type SharedPage } from "./share-page.js";
 
+/**
+ * Get the script that has to run before Cookiebot, as text for in the HTML.
+ *
+ * @param options - Whether Cookiebot blocks automatically, and where the scripts
+ * of the app are if they're on a CDN
+ */
 export const getHeadScript = (options: {
   autoBlocking: boolean;
   cdnUrl?: string;

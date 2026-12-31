@@ -9,5 +9,4 @@ export * from "./page-culture.js";
 export * from "./script.js";
 export * from "./types.js";
 export * from "./urls.js";
-export * from "./vite-plugin.js";
 export * from "./watch-page.js";

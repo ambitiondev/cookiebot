@@ -5,7 +5,11 @@ interface ScriptAttribute {
   value: string;
 }
 
-/** @deprecated Will be removed in the next major version, without a replacement. */
+/**
+ * Check if a value is an attribute for `createScriptWithOptions()`.
+ *
+ * @deprecated Will be removed in the next major version, without a replacement.
+ */
 export const isScriptAttribute = (obj: unknown): obj is ScriptAttribute => {
   return (
     typeof obj === "object" &&
@@ -17,7 +21,11 @@ export const isScriptAttribute = (obj: unknown): obj is ScriptAttribute => {
   );
 };
 
-/** @deprecated Will be removed in the next major version. Use `createScript()`. */
+/**
+ * Create a script tag, with its attributes in a list.
+ *
+ * @deprecated Will be removed in the next major version. Use `createScript()`.
+ */
 export const createScriptWithOptions = async (
   options: ScriptAttribute[],
   src: string,
@@ -33,7 +41,11 @@ export const createScriptWithOptions = async (
     async,
   );
 
-/** @deprecated Will be removed in the next major version. Use `element.remove()`. */
+/**
+ * Remove a script from an element, by its ID or the script itself.
+ *
+ * @deprecated Will be removed in the next major version. Use `element.remove()`.
+ */
 export const removeScript = async (
   context: HTMLElement | HTMLBodyElement,
   script: HTMLElement | string,

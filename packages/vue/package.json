@@ -28,19 +28,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./vite": {
-      "types": "./dist/vite.d.ts",
-      "default": "./dist/vite.js"
-    },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
-  },
-  "typesVersions": {
-    "*": {
-      "vite": [
-        "./dist/vite.d.ts"
-      ]
-    }
   },
   "files": [
     "dist"

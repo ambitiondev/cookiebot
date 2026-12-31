@@ -7,6 +7,7 @@ const BLOCKED = [
   "[data-cookieconsent][data-src]",
 ].join();
 
+/** Whether something was added that Cookiebot has to release after consent */
 const hasBlocked = (node: Node) =>
   (node instanceof Element && node.matches(BLOCKED)) ||
   (node instanceof Element || node instanceof Document

@@ -17,6 +17,7 @@ function followPageCulture() {
   if (isFollowing || typeof document === "undefined") return;
   isFollowing = true;
 
+  /** Give the banner and declaration the language that the page has now */
   const update = () => {
     if (!getPageCulture()) return;
     if (document.querySelector(FOLLOWING_BANNER)) {
@@ -32,7 +33,11 @@ function followPageCulture() {
   });
 }
 
-/** Everything that has to happen when the app changes the page */
+/**
+ * Keep Cookiebot up to date when the app changes the page. It runs new marked
+ * scripts, and follows the language of the page with `culture: "page"`. Call this
+ * when the app starts. Calling it again does nothing.
+ */
 export function watchPage() {
   runNewScripts();
   followPageCulture();

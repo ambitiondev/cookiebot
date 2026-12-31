@@ -18,6 +18,7 @@ import {
   startCookiebot,
 } from "./use-cookiebot.js";
 
+/** All options of Cookiebot, with the Cookiebot ID */
 export interface ConsentBannerProps
   extends ICookiebotPluginOptions, Pick<ICookiebotScriptOptions, "nonce"> {
   /**
@@ -27,6 +28,7 @@ export interface ConsentBannerProps
   cdnUrl?: string;
 }
 
+/** Only the difference between server and browser counts, and that never changes */
 const subscribe = () => () => undefined;
 
 /**
@@ -54,6 +56,18 @@ function keepScript(script: HTMLScriptElement | null) {
  * Shows the consent banner. Put it at the top of the `<head>` with server-side
  * rendering, so Cookiebot can block the scripts after it. The banner follows the
  * `culture`, and all options are the default for `useCookiebot()`.
+ *
+ * You don't need this in an app with Vite and without server-side rendering. Use
+ * `@ambitiondev/vite-cookiebot` then.
+ *
+ * @see https://vue-nuxt-cookiebot.netlify.app/react/installation
+ *
+ * @example
+ * ```tsx
+ * <head>
+ *   <ConsentBanner cookiebotId="YOUR_COOKIEBOT_ID" />
+ * </head>
+ * ```
  */
 export function ConsentBanner({ cdnUrl, ...options }: ConsentBannerProps) {
   const isInHtml = useSyncExternalStore(

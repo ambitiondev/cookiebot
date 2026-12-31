@@ -29,18 +29,7 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./vite": {
-      "types": "./dist/vite.d.ts",
-      "default": "./dist/vite.js"
-    },
     "./package.json": "./package.json"
-  },
-  "typesVersions": {
-    "*": {
-      "vite": [
-        "./dist/vite.d.ts"
-      ]
-    }
   },
   "files": [
     "dist"
@@ -56,8 +45,7 @@
     "build": "tsc -p tsconfig.build.json && node scripts/inline-share-page.mjs",
     "dev:prepare": "pnpm --filter @ambitiondev/cookiebot-common run build && pnpm run build",
     "dev:next": "pnpm run dev:prepare && next dev sandboxes/next",
-    "dev:start": "pnpm run dev:prepare && vite dev sandboxes/start",
-    "dev:vite": "pnpm run dev:prepare && vite dev sandboxes/vite"
+    "dev:start": "pnpm run dev:prepare && vite dev sandboxes/start"
   },
   "dependencies": {
     "@ambitiondev/cookiebot-common": "workspace:*"

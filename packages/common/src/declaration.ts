@@ -16,8 +16,11 @@ type DeclarationOptions = ICookiebotPluginOptions & ICookiebotScriptOptions;
 let followed: { element: HTMLElement; options: DeclarationOptions } | undefined;
 
 /**
- * Add the cookie declaration to an element. Returns `false` if the element
- * already has one.
+ * Add the cookie declaration to an element.
+ *
+ * @param element - Element that Cookiebot has to fill
+ * @param options - Options of Cookiebot, with the Cookiebot ID
+ * @returns `false` if the element already has a declaration
  */
 export function addCookieDeclaration(
   element: HTMLElement,
@@ -42,7 +45,11 @@ export function addCookieDeclaration(
   return true;
 }
 
-/** Remove the cookie declaration, which is everything inside of the element */
+/**
+ * Remove the cookie declaration, which is everything inside of the element.
+ *
+ * @param element - Element that was passed to `addCookieDeclaration()`
+ */
 export function removeCookieDeclaration(element: HTMLElement) {
   element.innerHTML = "";
 }

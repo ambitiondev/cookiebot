@@ -1,10 +1,8 @@
-// @vitest-environment jsdom
-
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { defineComponent, h, ref } from "vue";
 
-import { cookiebot } from "../src/vite";
+import { cookiebot } from "../src";
 
 const options = {
   cookiebotId: "vite-id",
@@ -15,12 +13,12 @@ const options = {
   type: "optin",
 } as const;
 
-type Composable = ReturnType<typeof import("../src").useCookiebot>;
+type Composable = ReturnType<typeof import("../../vue/src").useCookiebot>;
 
 // The options are read once, so every test needs a fresh copy of the package
 async function loadPackage() {
   vi.resetModules();
-  return import("../src");
+  return import("../../vue/src");
 }
 
 async function mountApp(global = {}, settings = {}) {
@@ -149,7 +147,7 @@ describe("options from the Vite plugin", () => {
 
   test("still accepts options from app.use()", async () => {
     vi.resetModules();
-    const { cookieBot, useCookiebot } = await import("../src");
+    const { cookieBot, useCookiebot } = await import("../../vue/src");
     let composable!: Composable;
     const wrapper = ref<HTMLElement | null>(null);
 

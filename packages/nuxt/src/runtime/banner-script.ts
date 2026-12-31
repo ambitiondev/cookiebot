@@ -24,6 +24,7 @@ interface Banner {
 
 const banners = new WeakMap<object, Banner>();
 
+/** Get the state of the banner of this app. The server has several apps at once. */
 function getBanner() {
   const nuxtApp = useNuxtApp();
   const banner = banners.get(nuxtApp) ?? { generation: 0 };
@@ -37,6 +38,11 @@ function getBanner() {
  * Get the consent banner script. The plugin and all composables share the same
  * script, until it's destroyed. The options of the first one are used, except for
  * a culture that can change: there, the last one is used.
+ *
+ * @param getOptions - Gets the current options, because the culture can change
+ * @param trigger - `server` puts the script in the HTML, `manual` waits for `load()`
+ * @param canChangeCulture - Whether the banner has to follow the culture
+ * @returns The script, with methods to load and remove it
  */
 export function useBannerScript(
   getOptions: () => Partial<ICookiebotOptions>,
@@ -98,6 +104,7 @@ export function useBannerScript(
   );
 }
 
+/** Use a new script for the next banner, after this one is destroyed */
 export function startNewBannerScript() {
   const banner = getBanner();
 

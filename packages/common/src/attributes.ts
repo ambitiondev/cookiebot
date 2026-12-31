@@ -7,6 +7,7 @@ import type { ICookiebotOptions, ICookiebotScriptOptions } from "./types.js";
 
 type Attributes = Record<string, string>;
 
+/** Cookiebot only has a value to turn Google Consent Mode off, or to turn it on */
 function normalizeConsentMode(consentmode?: ICookiebotOptions["consentmode"]) {
   if (consentmode === false || consentmode === "disabled") {
     return "disabled";
@@ -15,7 +16,12 @@ function normalizeConsentMode(consentmode?: ICookiebotOptions["consentmode"]) {
   return consentmode === true ? "true" : undefined;
 }
 
-/** The attributes that the consent banner and the cookie declaration share */
+/**
+ * Get the attributes that the consent banner and the cookie declaration share.
+ *
+ * @param options - Options of Cookiebot, where empty ones are left out
+ * @returns The attributes for the script tag, by name
+ */
 export function getOptionAttributes(
   options: ICookiebotScriptOptions,
 ): Attributes {
@@ -37,6 +43,12 @@ export function getOptionAttributes(
   );
 }
 
+/**
+ * Get the attributes for the script tag of the consent banner, without its `src`.
+ *
+ * @param options - Options of Cookiebot, with the Cookiebot ID
+ * @returns The attributes for the script tag, by name
+ */
 export function getBannerAttributes(
   options: ICookiebotScriptOptions,
 ): Attributes {

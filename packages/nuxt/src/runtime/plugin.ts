@@ -13,6 +13,7 @@ import { getOptions } from "./options";
 import { addPageCulture } from "./page-culture";
 import { addScriptKeys } from "./script-keys";
 
+/** Shows the consent banner, and keeps it up to date when the page changes */
 export default defineNuxtPlugin(async (nuxtApp) => {
   addScriptKeys();
   addPageCulture();

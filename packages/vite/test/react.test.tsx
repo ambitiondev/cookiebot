@@ -2,10 +2,10 @@ import { cleanup, render } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import type { CookiebotSettings } from "../../src";
-import { cookiebot } from "../../src/vite";
+import type { CookiebotSettings } from "../../react/src";
+import { cookiebot } from "../src";
 
-type Methods = ReturnType<typeof import("../../src").useCookiebot>;
+type Methods = ReturnType<typeof import("../../react/src").useCookiebot>;
 
 const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 const getBanner = () => document.getElementById("AppCookiebotConsentBanner");
@@ -15,7 +15,7 @@ const getBanner = () => document.getElementById("AppCookiebotConsentBanner");
 async function setup(settings?: CookiebotSettings, showBanner = false) {
   vi.resetModules();
 
-  const { CookieDeclaration, useCookiebot } = await import("../../src");
+  const { CookieDeclaration, useCookiebot } = await import("../../react/src");
   let methods!: Methods;
 
   function App(props: CookiebotSettings) {

@@ -4,7 +4,7 @@ import { useEffect, useRef, type ComponentPropsWithoutRef } from "react";
 
 import { useCookiebot } from "./use-cookiebot.js";
 
-// Cookiebot fills the element, so it can't have its own content
+/** Props of a `<div>`. Cookiebot fills it, so it can't have its own content. */
 export interface CookieDeclarationProps
   extends Omit<
     ComponentPropsWithoutRef<"div">,
@@ -19,7 +19,17 @@ export interface CookieDeclarationProps
   culture?: string;
 }
 
-/** Shows the cookie declaration, and loads it again when the culture changes */
+/**
+ * Shows the cookie declaration, and loads it again when the culture changes. It
+ * uses the options of `<ConsentBanner>` or the Vite plugin.
+ *
+ * @see https://vue-nuxt-cookiebot.netlify.app/react/cookie-declaration
+ *
+ * @example
+ * ```tsx
+ * <CookieDeclaration className="cookies" />
+ * ```
+ */
 export function CookieDeclaration({
   cookiebotId,
   culture,

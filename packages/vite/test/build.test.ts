@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import react from "@vitejs/plugin-react";
 import {
   build,
   createServer,
@@ -14,10 +15,7 @@ import {
 } from "vite";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { createVitePlugin, type ICookiebotPluginOptions } from "../src";
-
-const cookiebot = (options: ICookiebotPluginOptions) =>
-  createVitePlugin("test-package", options);
+import { cookiebot } from "../src";
 
 const options = {
   cookiebotId: "test-id",
@@ -37,25 +35,11 @@ const otherPlugin: Plugin = {
   ],
 };
 
-// Adds an inline module in the dev server, like the plugin for React does
-const refreshPlugin: Plugin = {
-  name: "refresh",
-  apply: "serve",
-  transformIndexHtml: () => [
-    {
-      tag: "script",
-      attrs: { type: "module" },
-      children: 'import "/@refresh"',
-      injectTo: "head-prepend",
-    },
-  ],
-};
-
 const getConfig = (config: InlineConfig = {}): InlineConfig => ({
   configFile: false,
   logLevel: "silent",
-  root: fileURLToPath(new URL("./fixtures/vite-app", import.meta.url)),
-  plugins: [cookiebot(options), otherPlugin, refreshPlugin],
+  root: fileURLToPath(new URL("./fixtures/app", import.meta.url)),
+  plugins: [cookiebot(options), otherPlugin, react()],
   ...config,
 });
 

@@ -13,6 +13,7 @@ import {
   type,
 } from "#cookiebot-options";
 
+/** Options for `useCookiebot()`, which override those in your Nuxt config */
 export interface CookiebotSettings
   extends Omit<Partial<ICookiebotOptions>, "culture"> {
   /**
@@ -26,14 +27,18 @@ export interface CookiebotSettings
 /**
  * Get the options for Cookiebot. The locale of i18n is only used when no
  * culture has been set.
+ *
+ * @param nuxtApp - The app, which has the locale
+ * @param settings - Options of one component, which take precedence
+ * @returns One object with all options
  */
 export function getOptions(
-  { $i18n }: ReturnType<typeof useNuxtApp>,
+  nuxtApp: ReturnType<typeof useNuxtApp>,
   settings?: CookiebotSettings,
 ) {
   return mergeOptions(
     // @ts-expect-error - cannot determine if i18n is installed
-    { culture: $i18n?.locale?.value as string | undefined },
+    { culture: nuxtApp.$i18n?.locale?.value as string | undefined },
     { blockingMode, consentmode, culture, level, type },
     { ...settings, culture: unref(settings?.culture) },
   );

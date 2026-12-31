@@ -43,7 +43,7 @@ orientation: horizontal
 :::code-group
 
 ```typescript [vue]
-import { cookiebot } from '@ambitiondev/vue-cookiebot/vite';
+import { cookiebot } from '@ambitiondev/vite-cookiebot';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 

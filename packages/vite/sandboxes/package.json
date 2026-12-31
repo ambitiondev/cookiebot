@@ -1,0 +1,27 @@
+{
+  "name": "vite-cookiebot-sandboxes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit",
+    "dev:prepare": "pnpm --filter \"vite-cookiebot-sandboxes^...\" run build",
+    "dev:react": "pnpm run dev:prepare && vite dev react",
+    "dev:vue": "pnpm run dev:prepare && vite dev vue"
+  },
+  "dependencies": {
+    "@ambitiondev/react-cookiebot": "workspace:*",
+    "@ambitiondev/vite-cookiebot": "workspace:*",
+    "@ambitiondev/vue-cookiebot": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vue": "^3.5.40"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "vite": "^8.1.5",
+    "vue-tsc": "^3.3.7"
+  }
+}

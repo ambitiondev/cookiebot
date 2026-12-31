@@ -10,6 +10,8 @@ let stopFollowing: (() => void) | undefined;
 /**
  * Keep the consent banner in the language of the app. Only a ref and the language
  * of the page can change, so anything else is left alone. The last one is followed.
+ *
+ * @param culture - Language like `nl`, `page`, or a ref with one of those
  */
 export async function followCulture(culture: MaybeRef<string | undefined>) {
   if (culture === PAGE_CULTURE) {
@@ -36,6 +38,7 @@ export async function followCulture(culture: MaybeRef<string | undefined>) {
   );
 }
 
+/** Leave the consent banner in its language, for when it's destroyed */
 export function stopFollowingCulture() {
   stopFollowing?.();
 }

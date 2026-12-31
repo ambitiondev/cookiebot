@@ -2,18 +2,15 @@ import { useCookiebot } from "@ambitiondev/react-cookiebot";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
-import { CookiesPage, HomePage } from "../../shared/pages";
-import "../../shared/style.css";
+import { CookiesPage, HomePage } from "../../../../react/sandboxes/shared/pages";
+import "../../../../react/sandboxes/shared/style.css";
 
 function App() {
   const [language, setLanguage] = useState("en");
   const [page, setPage] = useState("home");
-  const { consentBanner } = useCookiebot({ culture: language });
 
-  // Lets the banner of the Vite plugin follow the language
-  useEffect(() => {
-    consentBanner();
-  }, [consentBanner]);
+  // Lets the banner of the Vite plugin follow the language of the page
+  useCookiebot();
 
   useEffect(() => {
     document.documentElement.lang = language;
