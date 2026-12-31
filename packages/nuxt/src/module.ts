@@ -60,7 +60,8 @@ export type ResolvedModuleOptions = ModuleOptionsBase & {
 };
 
 /**
- * Nuxt module that shows the consent banner and adds `useCookiebot()`.
+ * Nuxt module that shows the consent banner and adds `useCookiebot()` and
+ * `useCookiebotConsent()`.
  *
  * @see https://cookiebot.ambitiondev.io/nuxt/installation
  *
@@ -100,7 +101,7 @@ export default defineNuxtModule<ModuleOptions>({
       version: ">=9.0.0 || >=10.0.0",
     },
   },
-  /** Adds the plugins and `useCookiebot()` to the app, with your options */
+  /** Adds the plugins and composables to the app, with your options */
   async setup(options, nuxt) {
     const { resolve } = createResolver(import.meta.url);
     const runtimeDir = await resolve("./runtime");
@@ -126,6 +127,10 @@ export default defineNuxtModule<ModuleOptions>({
       name: "useCookiebot",
       as: "useCookiebot",
       from: resolve(runtimeDir, "composable"),
+    });
+    addImports({
+      name: "useCookiebotConsent",
+      from: resolve(runtimeDir, "consent"),
     });
   },
 });

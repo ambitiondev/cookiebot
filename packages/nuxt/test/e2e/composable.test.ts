@@ -132,6 +132,29 @@ describe("composable", async () => {
     expect(errors).toEqual([]);
   });
 
+  test("follows the consent of the visitor", async () => {
+    expect(await (await fetch("/consent")).text()).toContain("false false");
+
+    const { page, errors } = await openPage("/consent");
+    const answer = async (statistics: boolean) => {
+      await page.evaluate((statistics) => {
+        window.Cookiebot = {
+          hasResponse: true,
+          consent: { necessary: true, statistics },
+        } as typeof window.Cookiebot;
+        window.dispatchEvent(new Event("CookiebotOnConsentReady"));
+      }, statistics);
+      await page
+        .getByTestId("consent")
+        .filter({ hasText: `true ${statistics}` })
+        .waitFor({ timeout: 2000 });
+    };
+
+    await answer(true);
+    await answer(false);
+    expect(errors).toEqual([]);
+  });
+
   test("renews consent", async () => {
     const { page } = await openWithBanner();
 

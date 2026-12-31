@@ -1,5 +1,6 @@
 export * from "./attributes.js";
 export * from "./banner.js";
+export * from "./consent.js";
 export * from "./cookiebot.js";
 export * from "./declaration.js";
 export * from "./deprecated.js";
