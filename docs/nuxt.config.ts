@@ -4,8 +4,16 @@ export default defineNuxtConfig({
   content: {
     build: {
       markdown: {
-        // Added to the languages of Docus
-        highlight: { langs: ["tsx"] },
+        highlight: {
+          // Added to the languages of Docus
+          langs: ["tsx"],
+          // The light theme of Nuxt UI is too light to read
+          theme: {
+            light: "github-light-high-contrast",
+            default: "github-light-high-contrast",
+            dark: "material-theme-palenight",
+          },
+        },
       },
     },
   },
