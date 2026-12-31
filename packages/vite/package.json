@@ -1,6 +1,6 @@
 {
   "name": "@ambitiondev/vite-cookiebot",
-  "version": "4.0.2",
+  "version": "5.0.0-0",
   "description": "Vite plugin that adds Cookiebot to your HTML, so it can block scripts before consent",
   "keywords": [
     "cookiebot",

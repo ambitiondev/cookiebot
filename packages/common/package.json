@@ -1,6 +1,6 @@
 {
   "name": "@ambitiondev/cookiebot-common",
-  "version": "4.0.2",
+  "version": "5.0.0-0",
   "description": "Framework-independent types and utilities for the Cookiebot packages",
   "keywords": [
     "cookiebot",

@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## v5.0.0-0
+
+[compare changes](https://github.com/ambitiondev/cookiebot/compare/v4.0.2...v5.0.0-0)
+
+### 🚀 Enhancements
+
+- **many:** ⚠️  Add React and Vite packages ([#43](https://github.com/ambitiondev/cookiebot/pull/43))
+
+### 🩹 Fixes
+
+- **many:** Share logic between Vue and Nuxt in the common package ([#41](https://github.com/ambitiondev/cookiebot/pull/41))
+
+### 📖 Documentation
+
+- **many:** Use the new docs URL and the Ambition colors ([#44](https://github.com/ambitiondev/cookiebot/pull/44))
+
+#### ⚠️ Breaking Changes
+
+- **many:** ⚠️  Add React and Vite packages ([#43](https://github.com/ambitiondev/cookiebot/pull/43))
+
+### ❤️ Contributors
+
+- Berrie Nachtweh ([@bnachtweh](https://github.com/bnachtweh))
+
 ## v4.0.2
 
 [compare changes](https://github.com/ambitiondev/cookiebot/compare/v4.0.1...v4.0.2)
