@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
-import { cookieBot, useCookiebot } from "../src";
+import { cookieBot, useCookiebot, useCookiebotConsent } from "../src";
 
 describe("server-side rendering", () => {
   test("renders an app that uses the plugin and composable", async () => {
@@ -20,5 +20,15 @@ describe("server-side rendering", () => {
     app.use(cookieBot, { cookiebotId: "test-id" });
 
     expect(await renderToString(app)).toBe("<button>Show banner</button>");
+  });
+
+  test("only allows necessary cookies in a plugin", () => {
+    expect(useCookiebotConsent().value).toEqual({
+      necessary: true,
+      preferences: false,
+      statistics: false,
+      marketing: false,
+      hasResponse: false,
+    });
   });
 });
