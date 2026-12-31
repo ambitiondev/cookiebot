@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.0.0](https://github.com/ambitiondev/cookiebot/compare/v4.0.2...v5.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **many:** The Vite plugin moved from `@ambitiondev/vue-cookiebot/vite` to its own package. Update `@ambitiondev/vue-cookiebot` to version 5, install `@ambitiondev/vite-cookiebot`, and import `cookiebot` from there. The options are the same. `@ambitiondev/vue-cookiebot` now needs Vue 3.3 or later. See the [upgrade guide](https://cookiebot.ambitiondev.io/vite/installation#upgrade-from-version-4).
+
+### Features
+
+* **many:** add React and Vite packages ([#43](https://github.com/ambitiondev/cookiebot/issues/43)) ([815b478](https://github.com/ambitiondev/cookiebot/commit/815b478aab4822b1ad22e4a7e122cd7d95bb3b6d))
+* **many:** let the consent banner follow the language of the app ([#42](https://github.com/ambitiondev/cookiebot/issues/42)) ([d6c5ea1](https://github.com/ambitiondev/cookiebot/commit/d6c5ea18a43cae6afbf385f06557f16e358be80c))
+
+
+### Bug Fixes
+
+* **many:** share logic between Vue and Nuxt in the common package ([#41](https://github.com/ambitiondev/cookiebot/issues/41)) ([d6c5ea1](https://github.com/ambitiondev/cookiebot/commit/d6c5ea18a43cae6afbf385f06557f16e358be80c))
+* **nuxt:** keep Cookiebot first without a numeric tagPriority ([#45](https://github.com/ambitiondev/cookiebot/issues/45)) ([b60d811](https://github.com/ambitiondev/cookiebot/commit/b60d811097e232de5b3c96b62f3f33f4716abe02))
+
 ## v5.0.0-0
 
 [compare changes](https://github.com/ambitiondev/cookiebot/compare/v4.0.2...v5.0.0-0)

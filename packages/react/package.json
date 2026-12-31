@@ -1,6 +1,6 @@
 {
   "name": "@ambitiondev/react-cookiebot",
-  "version": "5.0.0-0",
+  "version": "5.0.0",
   "description": "Components and hook for Cookiebot in React, Next.js and TanStack Start applications",
   "keywords": [
     "cookiebot",
