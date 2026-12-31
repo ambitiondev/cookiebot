@@ -8,6 +8,8 @@ export default defineAppConfig({
     colors: {
       // Only for the images on social media, see app.css for the pages
       primary: "indigo",
+      // Grays without a tint, like on ambitiondev.io
+      neutral: "neutral",
     },
     prose: {
       codeIcon: {
