@@ -4,7 +4,9 @@ export {
   type CookieDeclarationProps,
 } from "./cookie-declaration.js";
 export { useCookiebot, type CookiebotSettings } from "./use-cookiebot.js";
+export { useCookiebotConsent } from "./use-cookiebot-consent.js";
 export type {
+  ICookiebotConsent,
   ICookiebotInstance,
   ICookiebotOptions,
   ICookiebotPluginOptions,
